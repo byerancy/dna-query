@@ -104,6 +104,10 @@ demo.Imp.txt.gz   5,010 个位点
 - 不做任何疾病风险预测，不提供医疗建议。基因型只是原始数据，怎么解读是另一回事。
 - 全量原始数据（约 570 万位点）需要从各色 DNA 官方渠道导出，见[官方说明](https://www.gesedna.com/yourrawdata/)。
 
+## 致谢
+
+应用图标使用 [Noto Color Emoji](https://github.com/googlefonts/noto-emoji)（Apache License 2.0）中的 🔍 与 🧬 组合而成。
+
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。

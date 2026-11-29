@@ -29,13 +29,16 @@
   <!-- 未导入文件时的引导页 -->
   <section id="empty" class="empty">
     <div class="empty-inner">
+      <div class="empty-main">
       <img class="helix" src="assets/logo.png" alt="" draggable="false" />
       <h1 id="emptyTitle">把两份检测文件放进来</h1>
       <p class="lead" id="emptyLead">不用自己解压，<code>.txt</code> / <code>.txt.gz</code> / <code>.zip</code> 都能直接读。拖到窗口里，或者点击下面的卡片选择。</p>
       <div class="slot-grid" id="slotGrid"></div>
       <button id="startBtn" class="primary-btn start-btn" hidden>开始查询</button>
-<p class="foot-note">文件名会随导出批次变化，认准 ASA / IMP 即可。放错位置也没关系，会自动归位。</p>
+      <p class="foot-note">文件名会随导出批次变化，认准 ASA / IMP 即可。放错位置也没关系，会自动归位。</p>
+      </div>
 
+      <div class="empty-side">
       <div class="notice-list">
         <div class="notice">
           <span class="notice-tag">非官方</span>
@@ -84,6 +87,7 @@
             </span>
           </button>
         </span>
+      </div>
       </div>
     </div>
   </section>
