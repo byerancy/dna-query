@@ -561,7 +561,11 @@ fn sanity_note(name: &str, kind: &str, entries: usize) -> Option<String> {
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
     // 只放行白名单域名，避免这个命令被当成任意命令执行器
-    const ALLOWED: &[&str] = &["https://www.gesedna.com/", "https://gesedna.com/"];
+    const ALLOWED: &[&str] = &[
+        "https://www.gesedna.com/",
+        "https://gesedna.com/",
+        "https://www.xiaohongshu.com/",
+    ];
     if !ALLOWED.iter().any(|p| url.starts_with(p)) {
         return Err("不支持的链接".into());
     }

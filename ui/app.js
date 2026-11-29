@@ -66,7 +66,7 @@ el.layoutSwitch.addEventListener("click", (e) => {
 
 // 启动页的官方说明链接（只允许打开白名单域名）
 document.addEventListener("click", (e) => {
-  const link = e.target.closest(".inline-link[data-url]");
+  const link = e.target.closest("[data-url]");
   if (!link) return;
   e.preventDefault();
   call("open_url", { url: link.dataset.url }).catch(() => toast("链接打开失败"));

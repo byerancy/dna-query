@@ -21,7 +21,8 @@
           "x": 20,
           "y": 22
         },
-        "backgroundColor": "#F5F7F5"
+        "backgroundColor": "#F5F7F5",
+        "center": true
       }
     ],
     "security": {
