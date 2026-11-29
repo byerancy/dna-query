@@ -151,74 +151,196 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
   overflow-y: auto;
   padding: 24px;
 }
-.empty-inner { max-width: 720px; text-align: center; }
 
-/* 左右分栏：logo + 卡槽在左，声明 + 关于我在右；和主界面的「上下 / 左右」同一个开关 */
-body[data-layout="split"] .empty-inner {
-  max-width: 1000px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 392px);
-  gap: 30px;
-  align-items: center;
-}
-body[data-layout="split"] .empty-main { text-align: center; }
-body[data-layout="split"] .empty-side {
+/* 首页整体左对齐：原来「居中 hero + 左对齐信息块」两套对齐并存，是显得粗糙的主因 */
+.empty-inner {
+  width: 100%;
+  max-width: 700px;
   text-align: left;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px 20px 14px;
 }
-body[data-layout="split"] .notice-list {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
-  max-width: none;
+
+/* 左右分栏：文件区在左、声明与作者在右，和主界面共用「上下 / 左右」开关 */
+body[data-layout="split"] .empty-inner {
+  max-width: 960px;
+  display: grid;
+  /* 列宽贴住内容本身，避免出现「内容没填满、空出一大块」的假间隙 */
+  grid-template-columns: minmax(0, 520px) minmax(280px, 356px);
+  gap: 60px;
+  align-items: center;
+  justify-content: center;
 }
-body[data-layout="split"] .about { max-width: none; }
-body[data-layout="split"] .about-actions { margin-left: auto; }
-.helix {
-  width: 96px;
-  height: 96px;
+
+.empty-main, .empty-side { min-width: 0; }
+
+.logo-mark {
+  width: 64px;
+  height: 64px;
   object-fit: contain;
   display: block;
-  /* 父级是 text-align: center，块级图片不吃这个，得自己居中 */
-  margin: 0 auto 6px;
+  margin-bottom: 14px;
 }
-.empty h1 { font-size: 21px; font-weight: 650; margin: 10px 0 8px; letter-spacing: 0.2px; }
-.lead { color: var(--muted); font-size: 13px; margin: 0 auto 22px; max-width: 470px; line-height: 1.7; }
 
-.slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
-.slot {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 16px;
-  border: 1.5px dashed var(--line);
-  border-radius: 13px;
+.empty h1 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 8px;
+  letter-spacing: 0.2px;
+}
+.lead {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 20px;
+  max-width: 460px;
+  line-height: 1.7;
+}
+
+/* 文件区：一个容器两行，替掉原来并排的两张虚线卡片 */
+.file-list {
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: var(--panel);
-  transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s;
+  overflow: hidden;
+  max-width: 520px;
 }
-.slot:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow);
+.file-row {
+  display: grid;
+  grid-template-columns: 40px 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  text-align: left;
+  font-size: 12px;
+  transition: background 0.14s;
 }
-.slot-top { display: flex; align-items: center; gap: 8px; }
-.slot-code {
+.file-row + .file-row { border-top: 1px solid var(--line-soft); }
+.file-row:hover { background: var(--panel-2); }
+.file-row.is-empty { grid-template-columns: 40px minmax(0, 1fr) auto; }
+
+.fcode {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 5px;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+.fcode.asa { color: var(--measured); background: var(--measured-bg); }
+.fcode.imp { color: var(--imputed); background: var(--imputed-bg); }
+
+.row-kind { font-weight: 600; }
+.row-file {
   font-family: var(--mono);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  padding: 2px 8px;
-  border-radius: 6px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.slot-code.asa { color: var(--measured); background: var(--measured-bg); }
-.slot-code.imp { color: var(--imputed); background: var(--imputed-bg); }
-.slot-kind { font-size: 12px; font-weight: 600; }
-.slot-file { font-family: var(--mono); font-size: 11px; color: var(--muted); opacity: 0.8; }
-.slot-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
-.foot-note { margin-top: 16px; font-size: 11.5px; color: var(--muted); opacity: 0.85; }
+.row-count {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.row-hint { font-size: 11px; color: var(--muted); opacity: 0.8; }
+
+.start-btn { margin-top: 16px; padding: 9px 24px; }
+.foot-note {
+  margin-top: 14px;
+  max-width: 520px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+/* 右侧信息块：一套「标签列 + 正文」走到底，不再给药丸加底板 */
+.info { display: flex; flex-direction: column; gap: 12px; }
+body[data-layout="stack"] .info { max-width: 520px; }  /* 与文件列表同宽，分隔线边缘对齐 */
+
+.info-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+.info-tag {
+  justify-self: end;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.info-text { font-size: 12px; line-height: 1.7; color: var(--muted); }
+
+.inline-link {
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 0;
+}
+.inline-link:hover { color: var(--accent-ink); }
+
+/* 关于我：沿用同一套标签列 */
+.info-row.about {
+  margin-top: 2px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.about-body { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.about-name { font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: 0.2px; }
+.about-actions { margin-left: auto; display: flex; gap: 4px; }
+.about-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  transition: background 0.14s, color 0.14s;
+}
+.about-link:hover { background: var(--panel-2); color: var(--text); }
+.about-icon { width: 13px; height: 13px; flex: 0 0 13px; }
+.about-icon.wechat { color: #07c160; }
+.about-icon.xhs { color: #ff2442; }
+
+/* 二维码浮层 */
+.qr-pop {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: -6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.16s, transform 0.16s;
+  z-index: 30;
+}
+.qr-pop img {
+  width: 132px;
+  height: 132px;
+  display: block;
+  border-radius: 6px;
+  background: #fff;
+}
+.qr-pop em { font-style: normal; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.about-link:hover .qr-pop { opacity: 1; transform: translateY(0); }
+
 
 /* ---------------------------------------------------------------- 已载入文件条 */
 .main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -241,7 +363,7 @@ body[data-layout="split"] .about-actions { margin-left: auto; }
 .source.imp .dot { background: var(--imputed); }
 .source .meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
 .source .title { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-.source .title .code {
+.source .title .fcode {
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 700;
@@ -296,106 +418,12 @@ body[data-layout="split"] .about-actions { margin-left: auto; }
 }
 
 /* 启动页说明区 */
-.notice-list {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  text-align: left;
-  max-width: 640px;
-}
 /* 标签列等宽并右对齐：三个标签右边缘齐平，后面的正文才能从同一条竖线开始 */
-.notice {
-  display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
-  gap: 9px;
-  align-items: baseline;
-}
-.notice-tag {
-  justify-self: end;
-  flex: 0 0 auto;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  color: var(--muted);
-  background: var(--panel-2);
-  border: 1px solid var(--line-soft);
-  border-radius: 5px;
-  padding: 1px 6px;
-  transform: translateY(-1px);
-}
-.notice-text { font-size: 12px; line-height: 1.65; color: var(--muted); }
-.inline-link {
-  font-size: 12px;
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  padding: 0;
-}
-.inline-link:hover { color: var(--accent-ink); }
 
 /* 关于我 */
-.about {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-soft);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 640px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.about-label { opacity: 0.75; }
-.about-name { color: var(--text); font-weight: 600; letter-spacing: 0.2px; }
-.about-actions { margin-left: auto; display: flex; gap: 6px; }
 
-.about-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: var(--muted);
-  padding: 4px 9px;
-  border-radius: 7px;
-  transition: background 0.15s, color 0.15s;
-}
-.about-link:hover { background: var(--panel-2); color: var(--text); }
-.about-icon { width: 14px; height: 14px; flex: 0 0 14px; }
-.about-icon.wechat { color: #07c160; }
-.about-icon.xhs { color: #ff2442; }
 
 /* 二维码浮层：悬停出现，不挡点击 */
-.qr-pop {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  right: -6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 8px 6px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
-  opacity: 0;
-  transform: translateY(4px);
-  pointer-events: none;
-  transition: opacity 0.16s, transform 0.16s;
-  z-index: 30;
-}
-.qr-pop img {
-  width: 132px; height: 132px;
-  display: block;
-  border-radius: 6px;
-  background: #fff;
-}
-.qr-pop em { font-style: normal; font-size: 11px; color: var(--muted); white-space: nowrap; }
-.about-link:hover .qr-pop { opacity: 1; transform: translateY(0); }
 
 /* 需要用户先粘贴时的引导高亮 */
 .input-card.needs-input {
@@ -427,15 +455,6 @@ body[data-layout="split"] .about-actions { margin-left: auto; }
 .hist-banner .copy-toggle:hover { background: rgba(154, 91, 0, 0.08); }
 
 /* 首页：已载入的文件卡片 + 开始按钮 */
-.slot.loaded { border-color: var(--line); background: var(--panel-2); }
-.slot.loaded:hover { border-color: var(--accent); }
-.slot-count {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--accent-ink);
-  font-variant-numeric: tabular-nums;
-}
-.start-btn { margin-top: 14px; padding: 8px 22px; }
 
 /* ---------------------------------------------------------------- 卡片 */
 .card {

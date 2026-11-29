@@ -38,7 +38,7 @@ const el = {
   homeBtn: $("homeBtn"),
   emptyTitle: $("emptyTitle"),
   emptyLead: $("emptyLead"),
-  slotGrid: $("slotGrid"),
+  fileList: $("fileList"),
   startBtn: $("startBtn"),
   histBanner: $("histBanner"),
   histText: $("histText"),
@@ -119,27 +119,20 @@ function toast(msg) {
 
 function renderSources() {
   const hasAny = state.asa || state.imp;
-  renderEmpty();
-  if (hasAny) {
-    el.empty.hidden = true;
-    el.main.hidden = false;
-    el.homeBtn.hidden = false;
-  } else {
-    el.empty.hidden = false;
-    el.main.hidden = true;
-    el.homeBtn.hidden = true;
-  }
+  el.empty.hidden = hasAny;
+  el.main.hidden = !hasAny;
+  el.homeBtn.hidden = !hasAny;
 
   const loaded = [state.asa, state.imp].filter(Boolean).length;
   el.status.textContent = loaded === 0 ? "未导入文件" : loaded === 2 ? "两份文件已就绪" : "仅导入 1 份文件";
   el.status.classList.toggle("ok", loaded === 2);
 
-  const slots = [
+  const kinds = [
     { kind: "asa", meta: state.asa, code: "ASA", label: "芯片实测", cls: "asa" },
     { kind: "imp", meta: state.imp, code: "IMP", label: "推算填充", cls: "imp" },
   ];
 
-  el.sources.innerHTML = slots
+  el.sources.innerHTML = kinds
     .map(({ kind, meta, code, label, cls }) => {
       if (!meta) {
         return `<button class="source placeholder" data-slot="${kind}">＋ 选择 ${code} · ${label} 文件</button>`;
@@ -156,6 +149,66 @@ function renderSources() {
       </div>`;
     })
     .join("");
+
+  renderEmpty();
+}
+
+/* 首页按当前状态渲染：文件区是一张三行列表，不再并排两张卡片 */
+function renderEmpty() {
+  const has = { asa: !!state.asa, imp: !!state.imp };
+  const count = (has.asa ? 1 : 0) + (has.imp ? 1 : 0);
+
+  if (count === 2) {
+    el.emptyTitle.textContent = "两份文件都已就绪";
+    el.emptyLead.innerHTML = "直接去粘贴、查询即可；要换文件就点下面任意一行重新选择。";
+  } else if (count === 1) {
+    el.emptyTitle.textContent = "还差一份文件";
+    el.emptyLead.innerHTML = `已经有${has.asa ? "芯片实测" : "推算填充"}，再补上${has.asa ? "推算填充" : "芯片实测"}就能覆盖全部位点。`;
+  } else {
+    el.emptyTitle.textContent = "把两份检测文件放进来";
+    el.emptyLead.innerHTML =
+      "不用自己解压，<code>.txt</code> / <code>.txt.gz</code> / <code>.zip</code> 都能直接读。拖到窗口里，或者点击下面的行选择。";
+  }
+
+  const rows = [
+    { kind: "asa", meta: state.asa, code: "ASA", label: "芯片实测", cls: "asa" },
+    { kind: "imp", meta: state.imp, code: "IMP", label: "推算填充", cls: "imp" },
+  ];
+
+  el.fileList.innerHTML = rows
+    .map(({ kind, meta, code, label, cls }) => {
+      if (!meta) {
+        return `<button class="file-row is-empty" data-slot="${kind}">
+          <span class="fcode">＋</span>
+          <span class="row-kind">${code} · ${label}</span>
+          <span class="row-hint">点击选择文件</span>
+        </button>`;
+      }
+      return `<button class="file-row" data-slot="${kind}">
+        <span class="fcode ${cls}">${code}</span>
+        <span class="row-kind">${label}</span>
+        <span class="row-file" title="${esc(meta.path)}">${esc(meta.name)}</span>
+        <span class="row-count">${fmt(meta.entries)} 位点</span>
+      </button>`;
+    })
+    .join("");
+
+  el.startBtn.hidden = count === 0;
+}
+
+/* 首页 / 主界面切换：文件已导入时也能回去看声明 */
+function setView(view) {
+  if (view === "home") {
+    renderEmpty();
+    el.empty.hidden = false;
+    el.main.hidden = true;
+    el.homeBtn.hidden = true;
+  } else {
+    el.empty.hidden = true;
+    el.main.hidden = false;
+    el.homeBtn.hidden = false;
+    updateInputHint();
+  }
 }
 
 el.sources.addEventListener("click", async (e) => {
@@ -171,6 +224,14 @@ el.sources.addEventListener("click", async (e) => {
   }
 });
 
+el.fileList.addEventListener("click", (e) => {
+  const node = e.target.closest("[data-slot]");
+  if (node) pickFile(node.dataset.slot);
+});
+
+el.startBtn.addEventListener("click", () => setView("main"));
+el.homeBtn.addEventListener("click", () => setView("home"));
+
 async function pickFile(slot) {
   try {
     const res = await call("pick_file", { slot });
@@ -178,81 +239,6 @@ async function pickFile(slot) {
   } catch (err) {
     toast(String(err));
   }
-}
-
-el.slotGrid.addEventListener("click", (e) => {
-  const node = e.target.closest("[data-slot]");
-  if (node) pickFile(node.dataset.slot);
-});
-
-el.startBtn.addEventListener("click", () => setView("main"));
-
-el.homeBtn.addEventListener("click", () => setView("home"));
-
-/* 首页/主界面切换：文件已导入时也能回去看声明 */
-function setView(view) {
-  if (view === "home") {
-    renderEmpty();
-    el.empty.hidden = false;
-    el.main.hidden = true;
-    el.homeBtn.hidden = true;
-  } else {
-    el.empty.hidden = true;
-    el.main.hidden = false;
-    el.homeBtn.hidden = false;
-    updateInputHint();
-  }
-}
-
-/* 首页按当前状态渲染：已导入的文件直接显示在位，不再假装空槽 */
-function renderEmpty() {
-  const has = { asa: !!state.asa, imp: !!state.imp };
-  const count = (has.asa ? 1 : 0) + (has.imp ? 1 : 0);
-
-  if (count === 2) {
-    el.emptyTitle.textContent = "两份文件都已就绪";
-    el.emptyLead.innerHTML = "直接去粘贴、查询即可；要换文件就点下面任意一张卡片重新选择。";
-  } else if (count === 1) {
-    el.emptyTitle.textContent = "还差一份文件";
-    el.emptyLead.innerHTML = `已经有${has.asa ? "芯片实测" : "推算填充"}，再补上${has.asa ? "推算填充" : "芯片实测"}就能覆盖全部位点。`;
-  } else {
-    el.emptyTitle.textContent = "把两份检测文件放进来";
-    el.emptyLead.innerHTML =
-      "不用自己解压，<code>.txt</code> / <code>.txt.gz</code> / <code>.zip</code> 都能直接读。拖到窗口里，或者点击下面的卡片选择。";
-  }
-
-  const slots = [
-    { kind: "asa", meta: state.asa, code: "ASA", label: "芯片实测", cls: "asa",
-      desc: "Illumina 测序直接读取，约 71 万位点，可靠性最高", hint: "xxxxxx.gese.asa.txt.gz" },
-    { kind: "imp", meta: state.imp, code: "IMP", label: "推算填充", cls: "imp",
-      desc: "基于 1000 Genomes 推算，约 488 万位点，覆盖广", hint: "xxxxxx.gese.Imp.txt.gz" },
-  ];
-
-  el.slotGrid.innerHTML = slots
-    .map(({ kind, meta, code, label, cls, desc, hint }) => {
-      if (!meta) {
-        return `<button class="slot" data-slot="${kind}">
-          <div class="slot-top">
-            <span class="slot-code ${cls}">${code}</span>
-            <span class="slot-kind">${label}</span>
-          </div>
-          <span class="slot-desc">${desc}</span>
-          <span class="slot-file">${hint}</span>
-        </button>`;
-      }
-      return `<button class="slot loaded" data-slot="${kind}">
-        <div class="slot-top">
-          <span class="slot-code ${cls}">${code}</span>
-          <span class="slot-kind">${label}</span>
-          <span class="slot-count">${fmt(meta.entries)} 位点</span>
-        </div>
-        <span class="slot-file" title="${esc(meta.path)}">${esc(meta.name)}</span>
-        <span class="slot-desc">点击可重新选择</span>
-      </button>`;
-    })
-    .join("");
-
-  el.startBtn.hidden = count === 0;
 }
 
 function applyFiles(res) {
