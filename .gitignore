@@ -1,0 +1,14 @@
+# ---- 构建产物（体积极大，绝不能提交）----
+src-tauri/target/
+core/target/
+node_modules/
+dist/
+
+# ---- macOS ----
+.DS_Store
+
+# ---- 本地杂项 ----
+*.log
+
+# Tauri 自动生成的 schema
+src-tauri/gen/schemas/

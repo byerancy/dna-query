@@ -1,0 +1,13 @@
+{
+  "name": "dna-query",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DNA 位点查询桌面版",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

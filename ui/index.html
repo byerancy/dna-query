@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DNA 位点查询</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="titlebar" data-tauri-drag-region="deep">
+    <div class="brand">
+      <img class="logo" src="assets/logo.png" alt="" draggable="false" />
+      <span class="brand-name">DNA 位点查询</span>
+    </div>
+    <div class="top-actions">
+      <button id="homeBtn" class="icon-btn" title="回到首页（查看说明）" hidden>
+        <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+      </button>
+      <span id="fileStatus" class="status-pill">未导入文件</span>
+      <div class="layout-switch" id="layoutSwitch" title="切换布局">
+        <button data-layout="stack">上下</button>
+        <button data-layout="split">左右</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 未导入文件时的引导页 -->
+  <section id="empty" class="empty">
+    <div class="empty-inner">
+      <img class="helix" src="assets/logo.png" alt="" draggable="false" />
+      <h1 id="emptyTitle">把两份检测文件放进来</h1>
+      <p class="lead" id="emptyLead">不用自己解压，<code>.txt</code> / <code>.txt.gz</code> / <code>.zip</code> 都能直接读。拖到窗口里，或者点击下面的卡片选择。</p>
+      <div class="slot-grid" id="slotGrid"></div>
+      <button id="startBtn" class="primary-btn start-btn" hidden>开始查询</button>
+<p class="foot-note">文件名会随导出批次变化，认准 ASA / IMP 即可。放错位置也没关系，会自动归位。</p>
+
+      <div class="notice-list">
+        <div class="notice">
+          <span class="notice-tag">非官方</span>
+          <span class="notice-text">个人作品，为方便进阶用户批量查位点而做；与各色 DNA、暂停实验室无关联，不代表官方立场。</span>
+        </div>
+        <div class="notice">
+          <span class="notice-tag">纯离线</span>
+          <span class="notice-text">没有任何联网功能，不上传数据、不检测更新、不上报错误；文件与查询结果只留在本机。</span>
+        </div>
+        <div class="notice">
+          <span class="notice-tag">原始数据</span>
+          <span class="notice-text">
+            全量约 570 万位点需从各色 DNA 官方导出，
+            <button class="inline-link" data-url="https://www.gesedna.com/yourrawdata/">查看官方说明 ↗</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主界面 -->
+  <main id="main" class="main" hidden>
+    <div class="col col-side">
+      <div id="sources" class="sources"></div>
+
+      <section class="card input-card">
+        <div class="card-head">
+          <h2>粘贴 AI 的回复</h2>
+          <span class="sub">包含 rs 位点的任意文字都行，说明、表格、代码块混在一起也没关系</span>
+        </div>
+        <textarea id="queryText" spellcheck="false"
+          placeholder="例如：麻烦帮我查一下 rs1801133（MTHFR C677T）、rs7412、rs429358 这几个位点，我想知道我的基因型……"></textarea>
+        <div class="input-foot">
+          <span class="input-hint">粘贴后按 <kbd>⌘↵</kbd> 或点查询，重复位点会自动去重</span>
+          <div class="row-actions">
+            <button id="historyBtn" class="ghost-btn" title="查询历史">历史</button>
+            <button id="clearBtn" class="ghost-btn">清空</button>
+            <button id="queryBtn" class="primary-btn" title="⌘↵">
+              <span class="label">查询</span>
+              <span class="spinner"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col col-main">
+      <section class="card result-card">
+        <div id="histBanner" class="hist-banner" hidden>
+          <span class="hb-dot"></span>
+          <span id="histText" class="hb-text">历史记录</span>
+          <span class="spacer"></span>
+          <button id="histRequery" class="copy-toggle">重新查询</button>
+          <button id="histExit" class="copy-toggle">退出回看</button>
+        </div>
+        <div id="summary" class="summary"></div>
+        <div id="rows" class="rows"></div>
+
+        <div class="copy-panel">
+          <div class="copy-head">
+            <span class="copy-label">将复制的内容</span>
+            <div class="seg" id="copySeg">
+              <button class="seg-btn is-on" data-fmt="ai">给 AI</button>
+              <button class="seg-btn" data-fmt="plain">纯列表</button>
+            </div>
+            <span class="spacer"></span>
+            <span id="copyMeta" class="copy-meta"></span>
+            <button id="copyToggle" class="copy-toggle" hidden>展开</button>
+          </div>
+          <pre id="copyPreview" class="copy-body empty">查询后，这里会显示将被复制的完整文本</pre>
+        </div>
+
+        <div class="result-foot">
+          <span class="spacer"></span>
+          <span id="elapsed" class="elapsed"></span>
+          <button id="copyBtn" class="primary-btn" disabled>复制</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="dropOverlay" class="drop-overlay">
+    <div class="drop-box">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span>松手导入位点文件</span>
+    </div>
+  </div>
+</div>
+
+<!-- 历史抽屉 -->
+<aside id="drawer" class="drawer">
+  <div class="drawer-head">
+    <h3>查询历史</h3>
+    <button id="closeDrawer" class="icon-btn" title="关闭">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div id="historyList" class="history-list"></div>
+  <div class="drawer-foot">
+    <button id="clearHistory" class="ghost-btn">清空历史</button>
+  </div>
+</aside>
+<div id="scrim" class="scrim"></div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

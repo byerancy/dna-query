@@ -1,0 +1,13 @@
+[package]
+name = "dna-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+flate2 = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+flate2 = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
