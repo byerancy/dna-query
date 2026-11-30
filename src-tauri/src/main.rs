@@ -125,9 +125,18 @@ fn history_path(app: &tauri::AppHandle) -> Option<PathBuf> {
 }
 
 fn read_json<T: for<'de> Deserialize<'de> + Default>(path: Option<PathBuf>) -> T {
-    path.and_then(|p| std::fs::read_to_string(p).ok())
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+    let Some(p) = path else { return T::default() };
+    let Ok(raw) = std::fs::read_to_string(&p) else { return T::default() };
+    match serde_json::from_str(&raw) {
+        Ok(v) => v,
+        Err(err) => {
+            // 解析失败不要静默清空：留一份现场，下次启动能查
+            let broken = p.with_extension("json.broken");
+            let _ = std::fs::rename(&p, &broken);
+            eprintln!("配置解析失败（{err}），已备份到 {broken:?}");
+            T::default()
+        }
+    }
 }
 
 fn write_json<T: Serialize>(path: Option<PathBuf>, value: &T) {
@@ -263,6 +272,13 @@ fn bootstrap(app: tauri::AppHandle, state: tauri::State<'_, Mutex<AppState>>) ->
         stale,
         notes,
     }
+}
+
+/// 打开 WebView 开发者工具（⌥⌘I）。留在这里是为了让用户能自己核对
+/// 「这个程序确实没有发任何网络请求」——比口头承诺更有说服力。
+#[tauri::command]
+fn open_devtools(window: tauri::WebviewWindow) {
+    window.open_devtools();
 }
 
 /// 文件指纹变了以后重新解析，刷新位点数量与表头信息
@@ -636,6 +652,7 @@ fn main() {
             copy_text,
             open_url,
             refresh_meta,
+            open_devtools,
             get_history,
             clear_history,
             reset_all,

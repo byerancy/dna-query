@@ -13,22 +13,13 @@
     <div class="brand">
       <img class="logo" src="assets/logo.png" alt="" draggable="false" />
       <span class="brand-name">DNA 位点查询</span>
+      <span id="fileStatus" class="status-pill">未导入文件</span>
     </div>
     <nav class="tabs" id="tabs">
       <button class="tab" data-view="home">首页</button>
       <button class="tab" data-view="prompt">提示词</button>
       <button class="tab" data-view="about">关于</button>
     </nav>
-    <div class="top-actions">
-      <button id="homeBtn" class="icon-btn" title="回到首页（查看说明）" hidden>
-        <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
-      </button>
-      <span id="fileStatus" class="status-pill">未导入文件</span>
-      <div class="layout-switch" id="layoutSwitch" title="切换布局">
-        <button data-layout="stack">上下</button>
-        <button data-layout="split">左右</button>
-      </div>
-    </div>
   </header>
 
   <!-- 未导入文件时的引导页 -->
@@ -116,6 +107,7 @@
   <!-- 关于页：设计初衷 + 三条声明 + 作者 -->
   <section id="about" class="page" hidden>
     <div class="page-inner">
+      <div class="page-card">
       <h1 class="page-title">为什么做这个</h1>
       <p class="about-lead">市面上已经有更高效的做法。我想先说清楚，为什么没走那条路。</p>
 
@@ -192,6 +184,7 @@
             </span>
           </button>
         </span>
+      </div>
       </div>
     </div>
   </section>

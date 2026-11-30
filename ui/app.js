@@ -34,8 +34,6 @@ const el = {
   closeDrawer: $("closeDrawer"),
   toast: $("toast"),
   dropOverlay: $("dropOverlay"),
-  layoutSwitch: $("layoutSwitch"),
-  homeBtn: $("homeBtn"),
   emptyTitle: $("emptyTitle"),
   emptyLead: $("emptyLead"),
   fileList: $("fileList"),
@@ -53,22 +51,12 @@ const el = {
   histExit: $("histExit"),
 };
 
-const LAYOUT_KEY = "dnaquery.layout";
-
-function setLayout(mode) {
-  const m = mode === "split" ? "split" : "stack";
-  document.body.dataset.layout = m;
-  el.layoutSwitch.querySelectorAll("button").forEach((b) => {
-    b.classList.toggle("is-on", b.dataset.layout === m);
-  });
-  try {
-    localStorage.setItem(LAYOUT_KEY, m);
-  } catch {}
-}
-
-el.layoutSwitch.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-layout]");
-  if (btn) setLayout(btn.dataset.layout);
+// ⌥⌘I 打开 WebView 开发者工具，方便核对 DOM / 样式，也方便验证没有网络请求
+document.addEventListener("keydown", (e) => {
+  if (e.altKey && e.metaKey && e.key.toLowerCase() === "i") {
+    e.preventDefault();
+    call("open_devtools").catch(() => {});
+  }
 });
 
 // 启动页的官方说明链接（只允许打开白名单域名）
@@ -126,9 +114,11 @@ function toast(msg) {
 
 function renderSources() {
   const hasAny = state.asa || state.imp;
-  el.empty.hidden = hasAny;
-  el.main.hidden = !hasAny;
-  el.homeBtn.hidden = !hasAny;
+  renderEmpty();
+  // 文件状态变了以后只做「该进工作区 / 该退回首页」的判断，
+  // 其余页面（提示词、关于）不打断
+  if (hasAny && state.view === "home") setView("main");
+  else if (!hasAny && state.view === "main") setView("home");
 
   const loaded = [state.asa, state.imp].filter(Boolean).length;
   el.status.textContent = loaded === 0 ? "未导入文件" : loaded === 2 ? "两份文件已就绪" : "仅导入 1 份文件";
@@ -222,7 +212,6 @@ function setView(view, opts = {}) {
   el.tabs.querySelectorAll(".tab").forEach((b) => {
     b.classList.toggle("is-on", b.dataset.view === view);
   });
-  el.homeBtn.hidden = view !== "main";
   const page = nodes[view];
   if (page && page.scrollTop) page.scrollTop = 0;
 }
@@ -274,7 +263,6 @@ el.fileList.addEventListener("click", (e) => {
 });
 
 el.startBtn.addEventListener("click", () => setView("main"));
-el.homeBtn.addEventListener("click", () => setView("home"));
 
 async function pickFile(slot) {
   try {
@@ -609,11 +597,6 @@ listen("tauri://drag-drop", async (e) => {
 /* ------------------------------------------------------------ 启动 */
 
 (async function boot() {
-  try {
-    setLayout(localStorage.getItem(LAYOUT_KEY));
-  } catch {
-    setLayout("stack");
-  }
   let boot;
   try {
     boot = await call("bootstrap");
