@@ -3,6 +3,7 @@ src-tauri/target/
 core/target/
 node_modules/
 dist/
+**/.vitepress/cache/
 
 # ---- macOS ----
 .DS_Store
