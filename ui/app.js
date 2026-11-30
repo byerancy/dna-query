@@ -39,6 +39,13 @@ const el = {
   emptyTitle: $("emptyTitle"),
   emptyLead: $("emptyLead"),
   fileList: $("fileList"),
+  tabs: $("tabs"),
+  prompt: $("prompt"),
+  about: $("about"),
+  promptText: $("promptText"),
+  copyPrompt: $("copyPrompt"),
+  copyHint: $("copyHint"),
+  promptNext: $("promptNext"),
   startBtn: $("startBtn"),
   histBanner: $("histBanner"),
   histText: $("histText"),
@@ -101,7 +108,7 @@ setTimeout(() => {
 // ---- 探针结束 ----
 el.ta.addEventListener("input", updateInputHint);
 
-const state = { asa: null, imp: null, report: null, history: [], copyFmt: "ai", viewing: null };
+const state = { asa: null, imp: null, report: null, history: [], copyFmt: "ai", viewing: null, view: "home" };
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -196,20 +203,57 @@ function renderEmpty() {
   el.startBtn.hidden = count === 0;
 }
 
-/* 首页 / 主界面切换：文件已导入时也能回去看声明 */
-function setView(view) {
-  if (view === "home") {
-    renderEmpty();
-    el.empty.hidden = false;
-    el.main.hidden = true;
-    el.homeBtn.hidden = true;
-  } else {
-    el.empty.hidden = true;
-    el.main.hidden = false;
-    el.homeBtn.hidden = false;
-    updateInputHint();
+/* 四个视图：首页 / 提示词 / 关于 / 查询工作区 */
+const VIEWS = ["home", "prompt", "about", "main"];
+
+function setView(view, opts = {}) {
+  if (!VIEWS.includes(view)) view = "home";
+  state.view = view;
+
+  const nodes = { home: el.empty, prompt: el.prompt, about: el.about, main: el.main };
+  for (const name of VIEWS) {
+    const node = nodes[name];
+    if (node) node.hidden = name !== view;
   }
+  if (view === "home") renderEmpty();
+  if (view === "main") updateInputHint();
+
+  // 首页本身是 Tab，其余三页共用同一个 Tab 组
+  el.tabs.querySelectorAll(".tab").forEach((b) => {
+    b.classList.toggle("is-on", b.dataset.view === view);
+  });
+  el.homeBtn.hidden = view !== "main";
+  const page = nodes[view];
+  if (page && page.scrollTop) page.scrollTop = 0;
 }
+
+el.tabs.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-view]");
+  if (btn) setView(btn.dataset.view);
+});
+
+document.addEventListener("click", (e) => {
+  const go = e.target.closest("[data-goto]");
+  if (!go) return;
+  e.preventDefault();
+  const target = go.dataset.goto;
+  if (target === "main" && !(state.asa || state.imp)) {
+    toast("先把两份位点文件导进来");
+    setView("home");
+    return;
+  }
+  setView(target);
+});
+
+/* 复制提示词：走本地命令，避免 WKWebView 的剪贴板权限差异 */
+el.copyPrompt.addEventListener("click", async () => {
+  try {
+    await call("copy_text", { text: el.promptText.textContent });
+    toast("提示词已复制，去发给大模型吧");
+  } catch (err) {
+    toast(String(err));
+  }
+});
 
 el.sources.addEventListener("click", async (e) => {
   const pick = e.target.closest("[data-slot]");

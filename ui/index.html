@@ -14,6 +14,11 @@
       <img class="logo" src="assets/logo.png" alt="" draggable="false" />
       <span class="brand-name">DNA 位点查询</span>
     </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-view="home">首页</button>
+      <button class="tab" data-view="prompt">提示词</button>
+      <button class="tab" data-view="about">关于</button>
+    </nav>
     <div class="top-actions">
       <button id="homeBtn" class="icon-btn" title="回到首页（查看说明）" hidden>
         <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
@@ -39,53 +44,152 @@
       </div>
 
       <div class="empty-side">
-        <div class="info">
-          <div class="info-row">
-            <span class="info-tag">非官方</span>
-            <span class="info-text">个人作品，为方便进阶用户批量查位点而做；与各色 DNA、暂停实验室无关联，不代表官方立场。</span>
+        <div class="guide">
+          <div class="guide-item">
+            <span class="guide-kicker">不知道从哪问起</span>
+            <p>把一段写好的提示词发给任何大模型，它会还你一份值得查的位点清单。</p>
+            <button class="guide-link" data-goto="prompt">看看那段提示词 →</button>
           </div>
-          <div class="info-row">
-            <span class="info-tag">纯离线</span>
-            <span class="info-text">没有任何联网功能，不上传数据、不检测更新、不上报错误；文件与查询结果只留在本机。</span>
+          <div class="guide-item">
+            <span class="guide-kicker">为什么做这个</span>
+            <p>不上传完整基因组，只查真正关心的问题——这个取舍值得说清楚。</p>
+            <button class="guide-link" data-goto="about">了解设计初衷 →</button>
           </div>
-          <div class="info-row">
-            <span class="info-tag">原始数据</span>
-            <span class="info-text">全量约 570 万位点需从各色 DNA 官方导出，<button class="inline-link" data-url="https://www.gesedna.com/yourrawdata/">查看官方说明 ↗</button></span>
-          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-          <div class="info-row about">
-            <span class="info-tag">关于我</span>
-            <span class="about-body">
-              <span class="about-name">@银河捕手</span>
-              <span class="about-actions">
-                <button class="about-link" type="button" aria-label="微信公众号">
-                  <svg class="about-icon wechat" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4.5 10.5a7 7 0 0 1 13.4-2.2"/>
-                    <path d="M20.5 13.5a7 7 0 0 1-13.4 2.2"/>
-                    <circle cx="9" cy="10" r="0.9" fill="currentColor" stroke="none"/>
-                    <circle cx="14" cy="9.2" r="0.9" fill="currentColor" stroke="none"/>
-                  </svg>
-                  公众号
-                  <span class="qr-pop">
-                    <img src="assets/qr-wechat.png" alt="微信公众号二维码" />
-                    <em>微信扫码关注</em>
-                  </span>
-                </button>
-                <button class="about-link" type="button" aria-label="小红书主页"
-                        data-url="https://www.xiaohongshu.com/user/profile/5a16f688db2e600e7e82f79f">
-                  <svg class="about-icon xhs" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="4" y="4" width="16" height="16" rx="5"/>
-                    <path d="M8.5 9.5v5M12 9v6M15.5 10.5v4"/>
-                  </svg>
-                  小红书
-                  <span class="qr-pop">
-                    <img src="assets/qr-xhs.png" alt="小红书主页二维码" />
-                    <em>扫码或点击打开主页 ↗</em>
-                  </span>
-                </button>
-              </span>
+
+  <!-- 提示词页：给用户一段可以直接丢给大模型的初始指令 -->
+  <section id="prompt" class="page" hidden>
+    <div class="page-inner">
+      <h1 class="page-title">给大模型的初始提示词</h1>
+      <p class="page-lead">
+        大多数「我该查哪些位点」的问题，卡在不知道该怎么问。这段提示词解决的正是这一步：
+        把它连同你的问题一起发给任何大模型，它会返回一份<b>值得查的位点清单</b>，而不是一篇泛泛的科普。
+      </p>
+
+      <div class="steps">
+        <span class="step"><b>1</b> 复制下面的提示词</span>
+        <span class="step"><b>2</b> 替换「我关心的主题」，发给大模型</span>
+        <span class="step"><b>3</b> 把它的回复整段粘回来查询</span>
+      </div>
+
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <span class="prompt-label">initial-prompt</span>
+          <span class="spacer"></span>
+          <button class="ghost-btn" data-goto="main" id="promptNext">去粘贴查询 →</button>
+          <button id="copyPrompt" class="primary-btn">复制提示词</button>
+        </div>
+        <pre id="promptText" class="prompt-body">你是一位遗传学顾问，正在帮我从海量 SNP 里筛出「值得我亲自去查」的位点。
+
+【我的处境】
+我有约 560 万个位点的原始数据（芯片实测 71.5 万 + 推算填充 488 万），可以用本地工具查任意 rsid 的基因型。所以我不需要一份全面的基因报告，我需要的是「一份值得查的位点清单」。
+
+【我关心的主题】
+（在这里替换成你的问题，例如：睡眠结构偏浅、咖啡因耐受、抗抑郁药反应、运动后恢复慢、同型半胱氨酸偏高）
+
+【输出要求】
+1. 先给一张表：rsid | 基因 | 这个位点做什么 | 证据强度 | 和我的问题有什么关系
+2. rsid 必须真实存在且有文献支持。不确定就写「需核实」，绝对不要编造 rsid —— 编错的位点会让我白查一次，比没有更糟。
+3. 证据强度分三档：强（大样本 GWAS 或 meta 分析重复验证）、中（多项研究但结论不完全一致）、弱（小样本或单一研究）。
+4. 每个位点写清楚方向：哪个基因型对应哪种表型。如果文献方向互相矛盾，直接说矛盾，不要挑一个讲。
+5. 没有标准 rsid 的（VNTR、indel，比如 DRD4 48bp、5-HTTLPR、DAT1 40bp）单独列一节说明，不要硬编一个 rsid。
+6. 按「值得查」的程度排序，最多 15 个。宁可少而准。
+7. 最后附一行纯文本的位点列表，方便我直接复制：
+   rs1801133, rs1801131, rs429358, ...
+
+【必须写清楚的边界】
+- 单个位点的效应量通常很小（OR 1.1–1.3 量级），远小于年龄、环境、当下状态的影响。
+- 大部分 GWAS 样本是欧洲裔，东亚人群的效应可能不同，甚至方向相反。
+- 位点解释的是「倾向」，不是「命运」；不要建议我去做更多检测。
+
+【结尾】
+用一小段话收尾：这份清单里哪几条是硬的、哪几条只是背景注脚，以及哪几条你自己也拿不准。</pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 关于页：设计初衷 + 三条声明 + 作者 -->
+  <section id="about" class="page" hidden>
+    <div class="page-inner">
+      <h1 class="page-title">为什么做这个</h1>
+      <p class="page-lead">
+        市面上已经有更高效的做法。我想先说清楚，为什么没走那条路。
+      </p>
+
+      <div class="prose">
+        <p>把全部基因数据上传，一次拿到所有位点的解释——如果只算效率，那个方案完胜。它不需要你事先知道该问什么，也不需要你反复粘贴。</p>
+        <p>问题出在第一步：你愿意把自己完整的基因组，交给一个你并不了解的机构网页吗？即使它承诺不存储、不传播。承诺可以修改，而数据一旦离开本机，就不在你的控制里了。</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-num">5,600,000</span>
+          <span class="stat-cap">原始数据里的位点总数</span>
+        </div>
+        <div class="stat-arrow">→</div>
+        <div class="stat">
+          <span class="stat-num">&lt; 400</span>
+          <span class="stat-cap">我和 AI 实际讨论、核对过的</span>
+        </div>
+        <div class="stat-ratio">约 0.007%</div>
+      </div>
+
+      <div class="prose">
+        <p>我和 AI 来回讨论了半年，真正核对过的位点不到 400 个。5,600,000 里的 400，大约万分之七。</p>
+        <p>这意味着我放弃了 99.99% 的位点。里面可能有对我影响很大、但我不知道、AI 也没想到的东西。这是我明确接受的风险。</p>
+        <p>换来的是：这几百个位点确实解决了我身上很多具体问题；而且哪怕数据真的泄露，泄露的也只是那万分之七。</p>
+        <p>所以这个工具的前提是：<b>只查你此刻真正关心的问题</b>，而不是「你的全部基因」。它不试图给你一份完整报告——那是另一类产品该做的事。</p>
+      </div>
+
+      <div class="info about-info">
+        <div class="info-row">
+          <span class="info-tag">非官方</span>
+          <span class="info-text">个人作品，为方便进阶用户批量查位点而做；与各色 DNA、暂停实验室无关联，不代表官方立场。</span>
+        </div>
+        <div class="info-row">
+          <span class="info-tag">纯离线</span>
+          <span class="info-text">没有任何联网功能，不上传数据、不检测更新、不上报错误；文件与查询结果只留在本机。</span>
+        </div>
+        <div class="info-row">
+          <span class="info-tag">原始数据</span>
+          <span class="info-text">全量约 570 万位点需从各色 DNA 官方导出，<button class="inline-link" data-url="https://www.gesedna.com/yourrawdata/">查看官方说明 ↗</button></span>
+        </div>
+        <div class="info-row about">
+          <span class="info-tag">关于我</span>
+          <span class="about-body">
+            <span class="about-name">@银河捕手</span>
+            <span class="about-actions">
+              <button class="about-link" type="button" aria-label="微信公众号">
+                <svg class="about-icon wechat" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4.5 10.5a7 7 0 0 1 13.4-2.2"/>
+                  <path d="M20.5 13.5a7 7 0 0 1-13.4 2.2"/>
+                  <circle cx="9" cy="10" r="0.9" fill="currentColor" stroke="none"/>
+                  <circle cx="14" cy="9.2" r="0.9" fill="currentColor" stroke="none"/>
+                </svg>
+                公众号
+                <span class="qr-pop">
+                  <img src="assets/qr-wechat.png" alt="微信公众号二维码" />
+                  <em>微信扫码关注</em>
+                </span>
+              </button>
+              <button class="about-link" type="button" aria-label="小红书主页">
+                <svg class="about-icon xhs" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="5"/>
+                  <path d="M8.5 9.5v5M12 9v6M15.5 10.5v4"/>
+                </svg>
+                小红书
+                <span class="qr-pop">
+                  <img src="assets/qr-xhs.png" alt="小红书主页二维码" />
+                  <em>扫码或点击打开主页 ↗</em>
+                </span>
+              </button>
             </span>
-          </div>
+          </span>
         </div>
       </div>
     </div>
