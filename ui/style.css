@@ -258,43 +258,6 @@ body[data-layout="split"] .empty-inner {
   opacity: 0.85;
 }
 
-/* 右侧信息块：一套「标签列 + 正文」走到底，不再给药丸加底板 */
-.info { display: flex; flex-direction: column; gap: 12px; }
-body[data-layout="stack"] .info { max-width: 520px; }  /* 与文件列表同宽，分隔线边缘对齐 */
-
-.info-row {
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
-  gap: 12px;
-  align-items: baseline;
-}
-.info-tag {
-  justify-self: end;
-  font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-.info-text { font-size: 12px; line-height: 1.7; color: var(--muted); }
-
-.inline-link {
-  font-size: 12px;
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  padding: 0;
-}
-.inline-link:hover { color: var(--accent-ink); }
-
-/* 关于我：沿用同一套标签列 */
-.info-row.about {
-  margin-top: 2px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-soft);
-}
-.about-body { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.about-name { font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: 0.2px; }
-.about-actions { margin-left: auto; display: flex; gap: 4px; }
 .about-link {
   position: relative;
   display: inline-flex;
@@ -599,50 +562,103 @@ body[data-layout="stack"] .empty-side {
 .copy-hint.show { opacity: 1; }
 .page-foot .spacer { flex: 1; }
 
-/* 关于页 */
-.prose { margin: 0 0 6px; }
-.prose p {
-  font-size: 13px;
-  line-height: 1.9;
-  color: var(--muted);
-  margin: 0 0 12px;
-  max-width: 620px;
-}
-.prose b { color: var(--text); font-weight: 600; }
-
-.stats {
-  display: flex;
-  align-items: flex-end;
-  gap: 18px;
-  flex-wrap: wrap;
-  margin: 22px 0 26px;
-  padding: 18px 20px;
-  background: var(--panel-2);
-  border-radius: 12px;
-  max-width: 620px;
-}
-.stat { display: flex; flex-direction: column; gap: 4px; }
-.stat-num {
-  font-family: var(--mono);
-  font-size: 22px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+/* 关于页：编辑式排版，统一 620px 行宽，所有块右边缘对齐 */
+.about-lead {
+  font-size: 14.5px;
+  line-height: 1.85;
   color: var(--text);
-  letter-spacing: -0.3px;
+  margin: 0 0 22px;
+  max-width: 620px;
 }
-.stat-cap { font-size: 11px; color: var(--muted); }
-.stat-arrow { color: var(--muted); font-size: 15px; padding-bottom: 20px; opacity: 0.6; }
-.stat-ratio {
-  margin-left: auto;
+.about-prose p {
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: var(--muted);
+  margin: 0 0 14px;
+  max-width: 620px;
+}
+.about-prose p:last-child { margin-bottom: 0; }
+
+.about-figure {
+  margin: 26px 0 28px;
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--accent);
+  max-width: 620px;
+}
+.fig-row { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+.fig-cell { display: flex; flex-direction: column; gap: 3px; }
+.fig-num {
   font-family: var(--mono);
-  font-size: 12px;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  padding: 3px 9px;
-  border-radius: 6px;
-  align-self: center;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
-.about-info { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+.fig-arrow { color: var(--muted); font-size: 16px; padding-bottom: 22px; opacity: 0.55; }
+.fig-cap { font-size: 11px; color: var(--muted); }
+.fig-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.fig-note b { color: var(--text); font-weight: 600; }
+
+.about-key {
+  margin: 28px 0 6px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text);
+  max-width: 620px;
+}
+.about-key b { font-weight: 650; }
+.about-key-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 620px;
+}
+
+.about-facts {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-width: 620px;
+}
+.fact {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+.fact-tag {
+  justify-self: end;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.fact-text { font-size: 12px; line-height: 1.75; color: var(--muted); }
+
+.about-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+  max-width: 620px;
+}
+.contact-name { font-size: 12.5px; color: var(--text); font-weight: 600; letter-spacing: 0.2px; }
+.contact-links { display: flex; gap: 4px; flex-wrap: wrap; }
 
 /* ---------------------------------------------------------------- 卡片 */
 .card {
