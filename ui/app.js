@@ -234,6 +234,22 @@ document.addEventListener("click", (e) => {
   setView(target);
 });
 
+/* 提示词正文来自 ui/prompts/initial-prompt.md，改文案不用碰代码 */
+(async function loadPrompt() {
+  try {
+    const res = await fetch("prompts/initial-prompt.md", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    if (!text.trim()) throw new Error("文档是空的");
+    el.promptText.textContent = text.trimEnd();
+    el.copyPrompt.disabled = false;
+  } catch (err) {
+    el.promptText.textContent =
+      `读取 prompts/initial-prompt.md 失败（${err.message}）。\n请确认文件存在，重新构建后再试。`;
+    el.copyPrompt.disabled = true;
+  }
+})();
+
 /* 复制提示词：走本地命令，避免 WKWebView 的剪贴板权限差异 */
 el.copyPrompt.addEventListener("click", async () => {
   try {

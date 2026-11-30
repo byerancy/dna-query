@@ -180,13 +180,26 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
 
 .empty-main, .empty-side { min-width: 0; }
 
-.logo-mark {
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  display: block;
-  margin-bottom: 14px;
+/* 两栏之间的分隔线：上下两端渐隐，不贯穿整个高度 */
+.empty-inner { position: relative; }
+.empty-side { position: relative; }
+.empty-side::before {
+  content: "";
+  position: absolute;
+  left: -31px;
+  top: -4%;
+  bottom: -4%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--line) 22%,
+    var(--line) 78%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
+
 
 .empty h1 {
   font-size: 22px;
@@ -428,22 +441,13 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
 /* 首页：已载入的文件卡片 + 开始按钮 */
 
 /* ---------------------------------------------------------------- 顶栏 Tab */
-/* 窗口够宽时让 Tab 真正居中；窄窗口仍走流式，避免压到标题 */
-@media (min-width: 1020px) {
-  .tabs {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    margin: 0;
-  }
-}
 .tabs {
   display: flex;
   gap: 2px;
-  margin-inline: auto;
+  margin-left: auto;
   padding: 2px;
-  background: rgba(16, 34, 28, 0.095);
-  border: 1px solid rgba(16, 34, 28, 0.06);
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 8px;
 }
 .tab {
@@ -453,12 +457,11 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
   border-radius: 6px;
   transition: background 0.14s, color 0.14s;
 }
-.tab:hover { color: var(--text); }
+.tab:hover { background: var(--panel-2); color: var(--text); }
 .tab.is-on {
-  background: #fff;
-  color: var(--text);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(16, 34, 28, 0.12);
 }
 
 /* 首页右栏两个入口 */

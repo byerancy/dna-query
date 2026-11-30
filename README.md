@@ -20,6 +20,8 @@
 
 复制后连同你自己的问题一起发过去，把它返回的内容整段粘回来查询。
 
+正文放在 [`ui/prompts/initial-prompt.md`](ui/prompts/initial-prompt.md)，是一份普通 Markdown，想改措辞直接编辑这个文件，重新构建即可，不用碰代码。
+
 ![提示词页](docs/screenshot-prompt.png)
 
 ## 三个设计决定
