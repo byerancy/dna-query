@@ -149,6 +149,7 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
 
 /* 顶部标题区：logo 与 slogan 并排，logo 高度跟着字号走 */
 .home-hero {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -156,24 +157,58 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
   margin: auto 0 40px;
   font-size: 30px;
 }
-.hero-logo {
-  display: block;
-  flex: 0 0 auto;
-  height: 1.25em;
-  width: auto;
-}
-.hero-slogan {
+/* 注意：.empty h1 是 0,1,1 的优先级，裸写 .hero-slogan 会被它压成 22px，
+   所以这里必须带上前缀 .home-hero（0,2,0） */
+.home-hero .hero-slogan {
+  position: relative;
+  z-index: 1;
   margin: 0;
   font-size: 1em;
   font-weight: 680;
   line-height: 1.25;
   letter-spacing: 0.4px;
-  /* 蓝绿渐变字，和官网同一个色阶 */
+}
+.hero-logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: 0 0 auto;
+  height: 1.25em;
+  width: auto;
+}
+
+/* ---- 标题外观开关：改 index.html 里 .home-hero 的 data-hero 即可
+   text  = 渐变字（默认，和官网 hero 一致）
+   glow  = 渐变字 + 背后一层柔和色块
+   plain = 纯色字，不用渐变
+   ---- */
+.home-hero[data-hero="text"] .hero-slogan,
+.home-hero[data-hero="glow"] .hero-slogan {
   background: linear-gradient(135deg, #56ccf2 0%, #67c6be 50%, #27ae60 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
+}
+.home-hero[data-hero="plain"] .hero-slogan { color: var(--text); }
+
+.home-hero[data-hero="glow"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% + 56px);
+  height: calc(1.25em + 26px);
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(86, 204, 242, 0.32) 0%,
+    rgba(103, 198, 190, 0.28) 50%,
+    rgba(39, 174, 96, 0.24) 100%
+  );
+  filter: blur(16px);
+  pointer-events: none;
 }
 
 .empty-inner {

@@ -482,7 +482,7 @@ function renderReport(report) {
   if (!report) {
     el.summary.innerHTML = "";
     el.elapsed.textContent = "";
-    el.rows.innerHTML = `<div class="placeholder-rows">粘贴 AI 的回复，点「查询」<br>结果会按 命中 / 不一致 / 缺失 / 未检测 分类列在这里</div>`;
+    el.rows.innerHTML = `<div class="placeholder-rows">在左侧粘贴 AI 的回复，点「查询」<br>结果会按 命中 / 不一致 / 缺失 / 未检测 分类列在这里</div>`;
     el.copyBtn.disabled = true;
     el.copyPreview.textContent = "查询后，这里会显示将被复制的完整文本";
     el.copyPreview.classList.add("empty");
