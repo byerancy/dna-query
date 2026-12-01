@@ -25,14 +25,19 @@
 
   <!-- 未导入文件时的引导页 -->
   <section id="empty" class="empty">
+    <div class="empty-shell">
+    <div class="home-hero">
+      <img class="hero-logo" src="assets/logo.png" alt="" draggable="false" />
+      <h1 class="hero-slogan">把570w条基因数据用起来</h1>
+    </div>
+
     <div class="empty-inner">
       <div class="empty-main">
         <h1 id="emptyTitle">把两份检测文件放进来</h1>
         <p class="lead" id="emptyLead">不用自己解压，<code>.txt</code> / <code>.txt.gz</code> / <code>.zip</code> 都能直接读。拖到窗口里，或者点击下面的行选择。</p>
+        <p class="foot-note">文件名会随导出批次变化，认准 ASA / IMP 即可。放错位置也没关系，会自动归位。</p>
         <div class="file-list" id="fileList"></div>
         <button id="startBtn" class="primary-btn start-btn" hidden>开始查询</button>
-        <p class="foot-note">文件名会随导出批次变化，认准 ASA / IMP 即可。放错位置也没关系，会自动归位。</p>
-        <p class="foot-meta"><span id="appVersion">v—</span><span class="dot-sep">·</span><button class="inline-link" type="button" data-site="1" id="siteLink">官网与更新说明</button></p>
       </div>
 
       <div class="empty-side">
@@ -49,6 +54,9 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <p class="foot-meta"><span id="appVersion">v—</span><span class="dot-sep">·</span><button class="inline-link" type="button" data-site="1" id="siteLink">官网与更新说明</button></p>
     </div>
   </section>
 
