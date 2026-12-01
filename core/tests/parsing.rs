@@ -194,12 +194,11 @@ fn ai_text_keeps_r_body_and_adds_provenance() {
         ],
     );
     let text = format_ai_text(&rows);
-    // 载荷部分仍是 R 的 rsid=genotype;... 形式，只是不再带旧前缀
-    assert!(text.contains("\n\nrs1=AA;rs3=GG"));
+    // 载荷是 rsid=genotype（来源）;... 每个位点都标来源
+    assert!(text.contains("\n\nrs1=AA（实测）;rs3=GG（推算）"), "{}", text);
     assert!(!text.contains("rs2="), "缺失的位点不进载荷");
     assert!(text.starts_with("以下是我的基因检测位点结果"));
-    // 推算位点要单独说明来源，缺失位点要说明未纳入
-    assert!(text.contains("推算填充（可靠性低于实测）：rs3"), "{}", text);
+    // 缺失位点仍要单独说明未纳入
     assert!(text.contains("检出质量不足、未纳入结果：rs2"), "{}", text);
 }
 
@@ -207,7 +206,8 @@ fn ai_text_keeps_r_body_and_adds_provenance() {
 fn plain_text_is_line_per_variant() {
     let order = vec!["rs1".to_string(), "rs2".to_string()];
     let rows = build_rows(&order, &[hit("rs1", "AA", KIND_ASA), hit("rs2", "GG", KIND_ASA)]);
-    assert_eq!(format_plain_text(&rows), "rs1=AA\nrs2=GG");
+    // 纯列表是两列：rsid=基因型 <TAB> 来源
+    assert_eq!(format_plain_text(&rows), "rs1=AA\t实测\nrs2=GG\t实测");
 }
 
 // ---------------------------------------------------------------- 文件 IO
