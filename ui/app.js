@@ -38,6 +38,7 @@ const el = {
   emptyLead: $("emptyLead"),
   fileList: $("fileList"),
   tabs: $("tabs"),
+  queryTab: $("queryTab"),
   prompt: $("prompt"),
   about: $("about"),
   promptText: $("promptText"),
@@ -114,6 +115,7 @@ function toast(msg) {
 
 function renderSources() {
   const hasAny = state.asa || state.imp;
+  el.queryTab.hidden = !hasAny;
   renderEmpty();
   // 文件状态变了以后只做「该进工作区 / 该退回首页」的判断，
   // 其余页面（提示词、关于）不打断
@@ -467,7 +469,6 @@ function renderReport(report) {
   }
   el.rows.innerHTML = parts.join("") || `<div class="placeholder-rows">没有结果</div>`;
 
-  el.copyBtn.disabled = false;
   renderPreview();
   updateInputHint();
 }
@@ -480,8 +481,17 @@ function currentCopyText() {
 
 function renderPreview() {
   const text = currentCopyText();
-  el.copyPreview.textContent = text || "（没有可复制的位点）";
-  el.copyPreview.classList.toggle("empty", !text);
+  if (!text) {
+    el.copyPreview.textContent = "未检索到任何结果";
+    el.copyPreview.classList.add("empty");
+    el.copyMeta.textContent = "";
+    el.copyToggle.hidden = true;
+    el.copyBtn.disabled = true;
+    return;
+  }
+  el.copyBtn.disabled = false;
+  el.copyPreview.textContent = text;
+  el.copyPreview.classList.remove("empty");
   const count = state.report ? state.report.rows.filter((r) => r.effective).length : 0;
   el.copyMeta.textContent = text ? `${count} 条 · ${text.length} 字符` : "";
   el.copyToggle.hidden = text.length < 90;

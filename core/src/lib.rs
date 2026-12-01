@@ -25,8 +25,8 @@ pub const AI_PREFIX: &str = "\
 
 数据说明：
 1. 来源为消费级基因检测（各色 DNA），参考基因组 GRCh37/hg19；基因型方向为 plus strand 正向链（机构声明，我无法独立验证）。
-2. 格式为 rsid=基因型，分号分隔。没有列出的位点，可能是机构未检测，也可能是检出质量不足（原始文件标记为 --），不代表不存在变异。
-3. 若末尾标注了推算位点，说明它们来自 imputation 统计推断，可靠性低于芯片实测，请谨慎采纳。
+2. 格式为 rsid=基因型（来源），分号分隔。每个位点后都标注了来源：（实测）为芯片直接检出，可靠性高；（推算）为 imputation 统计推断，可靠性较低，请谨慎采纳。
+3. 没有列出的位点，可能是机构未检测，也可能是检出质量不足（原始文件标记为 --），不代表不存在变异。
 
 ";
 
@@ -382,34 +382,32 @@ pub fn build_rows(order: &[String], hits: &[Hit]) -> Vec<Row> {
         .collect()
 }
 
+/// 该位点是否有可用的芯片实测结果（有则是实测，否则是推算）
+fn is_measured(r: &Row) -> bool {
+    r.hits
+        .iter()
+        .any(|h| h.source == KIND_ASA && is_callable(&h.genotype))
+}
+
 /// 生成给 AI 的完整文本：说明 + `rsid=genotype;...` + 推算/缺失补充说明。
 pub fn format_ai_text(rows: &[Row]) -> String {
     let body = rows
         .iter()
         .filter(|r| !r.effective.is_empty())
-        .map(|r| format!("{}={}", r.rsid, r.effective))
+        .map(|r| {
+            let src = if is_measured(r) { "实测" } else { "推算" };
+            format!("{}={}（{}）", r.rsid, r.effective, src)
+        })
         .collect::<Vec<_>>()
         .join(";");
 
-    let mut out = format!("{AI_PREFIX}{body}");
-
-    let imputed: Vec<&str> = rows
-        .iter()
-        .filter(|r| {
-            !r.effective.is_empty()
-                && !r
-                    .hits
-                    .iter()
-                    .any(|h| h.source == KIND_ASA && is_callable(&h.genotype))
-        })
-        .map(|r| r.rsid.as_str())
-        .collect();
-    if !imputed.is_empty() {
-        out.push_str(&format!(
-            "\n\n推算填充（可靠性低于实测）：{}",
-            imputed.join("、")
-        ));
+    // 没有任何可用位点时，不产出带声明头的空文本——否则「复制」会给出
+    // 一段只有说明、没有数据的文字，比什么都不给更容易误导。
+    if body.is_empty() {
+        return String::new();
     }
+
+    let mut out = format!("{AI_PREFIX}{body}");
 
     let missing: Vec<&str> = rows
         .iter()
@@ -429,7 +427,10 @@ pub fn format_ai_text(rows: &[Row]) -> String {
 pub fn format_plain_text(rows: &[Row]) -> String {
     rows.iter()
         .filter(|r| !r.effective.is_empty())
-        .map(|r| format!("{}={}", r.rsid, r.effective))
+        .map(|r| {
+            let src = if is_measured(r) { "实测" } else { "推算" };
+            format!("{}={}\t{}", r.rsid, r.effective, src)
+        })
         .collect::<Vec<_>>()
         .join("\n")
 }
