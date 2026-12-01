@@ -42,6 +42,7 @@ const el = {
   prompt: $("prompt"),
   about: $("about"),
   promptText: $("promptText"),
+  aboutBody: $("aboutBody"),
   copyPrompt: $("copyPrompt"),
   copyHint: $("copyHint"),
   promptNext: $("promptNext"),
@@ -235,6 +236,123 @@ document.addEventListener("click", (e) => {
   }
   setView(target);
 });
+
+/* 关于页正文来自 ui/pages/about.md。
+   只认四种结构：# 标题 / 普通段落 / :::figure 块 / :::key 块，行内支持 **加粗**。
+   不做完整的 Markdown 解析——目的只是让改文案不必碰 HTML 标签。 */
+function aboutInline(text) {
+  return esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
+
+function aboutFigure(body) {
+  const cells = [];
+  const caption = [];
+  let inCaption = false;
+  for (const raw of body) {
+    const line = raw.trim();
+    if (!line) {
+      inCaption = true;
+      continue;
+    }
+    if (!inCaption && line.includes("|")) {
+      const [num, cap] = line.split("|");
+      cells.push({ num: num.trim(), cap: (cap || "").trim() });
+    } else {
+      inCaption = true;
+      caption.push(line);
+    }
+  }
+  if (!cells.length) return "";
+  const row = cells
+    .map((c, i) =>
+      `${i ? '<span class="fig-arrow">→</span>' : ""}` +
+      `<div class="fig-cell"><span class="fig-num">${aboutInline(c.num)}</span>` +
+      `<span class="fig-cap">${aboutInline(c.cap)}</span></div>`
+    )
+    .join("");
+  const note = caption.length
+    ? `<figcaption class="fig-note">${aboutInline(caption.join(""))}</figcaption>`
+    : "";
+  return `<figure class="about-figure"><div class="fig-row">${row}</div>${note}</figure>`;
+}
+
+function renderAboutMd(md) {
+  const lines = md.replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/);
+  const out = [];
+  let done = [];      // 已收尾的段落
+  let buf = [];       // 正在累积的段落
+  let leadDone = false;
+
+  const endPara = () => {
+    if (buf.length) {
+      done.push(buf.join(""));
+      buf = [];
+    }
+  };
+  const endGroup = () => {
+    endPara();
+    if (!done.length) return;
+    if (!leadDone) {
+      out.push(`<p class="about-lead">${aboutInline(done[0])}</p>`);
+      leadDone = true;
+      done = done.slice(1);
+    }
+    if (done.length) {
+      out.push(
+        `<div class="about-prose">${done.map((t) => `<p>${aboutInline(t)}</p>`).join("")}</div>`
+      );
+    }
+    done = [];
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+
+    if (!line) {
+      endPara();
+      continue;
+    }
+    if (line.startsWith("# ")) {
+      endGroup();
+      out.push(`<h1 class="page-title">${aboutInline(line.slice(2).trim())}</h1>`);
+      continue;
+    }
+    if (line === ":::figure" || line === ":::key") {
+      endGroup();
+      const kind = line.slice(3);
+      const body = [];
+      let j = i + 1;
+      while (j < lines.length && lines[j].trim() !== ":::") {
+        body.push(lines[j]);
+        j++;
+      }
+      i = j;
+      if (kind === "figure") {
+        out.push(aboutFigure(body));
+      } else {
+        out.push(`<p class="about-key">${aboutInline(body.join("").trim())}</p>`);
+      }
+      continue;
+    }
+    buf.push(line);
+  }
+  endGroup();
+  return out.filter(Boolean).join("\n");
+}
+
+(async function loadAbout() {
+  try {
+    const res = await fetch("pages/about.md", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const md = await res.text();
+    if (!md.trim()) throw new Error("文档是空的");
+    el.aboutBody.innerHTML = renderAboutMd(md);
+  } catch (err) {
+    el.aboutBody.innerHTML =
+      `<p class="about-lead">读取 pages/about.md 失败（${esc(err.message)}）。` +
+      `请确认文件存在，重新构建后再试。</p>`;
+  }
+})();
 
 /* 提示词正文来自 ui/prompts/initial-prompt.md，改文案不用碰代码 */
 (async function loadPrompt() {

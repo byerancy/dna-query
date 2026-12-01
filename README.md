@@ -22,6 +22,8 @@
 
 正文放在 [`ui/prompts/initial-prompt.md`](ui/prompts/initial-prompt.md)，是一份普通 Markdown，想改措辞直接编辑这个文件，重新构建即可，不用碰代码。
 
+「关于」页的设计自述同理，放在 [`ui/pages/about.md`](ui/pages/about.md)：、普通段落、，数字对比块用 `:::figure ... :::` 包起来，文件末尾的注释里写了完整写法。
+
 ![提示词页](docs/screenshot-prompt.png)
 
 ## 三个设计决定
