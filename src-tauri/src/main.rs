@@ -580,15 +580,31 @@ fn sanity_note(name: &str, kind: &str, entries: usize) -> Option<String> {
     None
 }
 
+// 白名单由 build.rs 扫描 ui/ 生成，见 build.rs 顶部说明
+include!(concat!(env!("OUT_DIR"), "/allowed_hosts.rs"));
+
+/// 取出 https URL 的域名部分（不含端口、路径）
+fn https_host(url: &str) -> Option<&str> {
+    let rest = url.strip_prefix("https://")?;
+    let end = rest
+        .find(|c: char| c == '/' || c == '?' || c == '#')
+        .unwrap_or(rest.len());
+    let host = &rest[..end];
+    if host.is_empty() {
+        None
+    } else {
+        Some(host)
+    }
+}
+
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
-    // 只放行白名单域名，避免这个命令被当成任意命令执行器
-    const ALLOWED: &[&str] = &[
-        "https://www.gesedna.com/",
-        "https://gesedna.com/",
-        "https://www.xiaohongshu.com/",
-    ];
-    if !ALLOWED.iter().any(|p| url.starts_with(p)) {
+    // 只放行 https、且域名出现在界面文件里的链接，
+    // 避免这个命令被当成任意命令执行器
+    let allowed = https_host(&url)
+        .map(|h| ALLOWED_HOSTS.contains(&h))
+        .unwrap_or(false);
+    if !allowed {
         return Err("不支持的链接".into());
     }
     Command::new("open")

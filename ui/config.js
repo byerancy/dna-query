@@ -7,4 +7,13 @@ window.APP_CONFIG = {
 
   // 首页底部那行小字里，链接显示的名字
   siteLabel: "官网与更新说明",
+
+  // 其他作品：显示在「关于」页「关于我」下方，点整行在新窗口打开
+  products: [
+    {
+      name: "豆抓鱼搜书",
+      desc: "在豆瓣、亚马逊的图书页一键跳到多抓鱼、Z-Library 等搜书站点",
+      url: "https://douzhuayu.vercel.app",
+    },
+  ],
 };
