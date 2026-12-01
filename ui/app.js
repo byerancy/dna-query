@@ -242,7 +242,23 @@ document.addEventListener("click", (e) => {
    只认四种结构：# 标题 / 普通段落 / :::figure 块 / :::key 块，行内支持 **加粗**。
    不做完整的 Markdown 解析——目的只是让改文案不必碰 HTML 标签。 */
 function aboutInline(text) {
-  return esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  // 先把 `代码` 抽出来，避免里面的星号被当成加粗
+  const codes = [];
+  let out = text.replace(/`([^`]+)`/g, (_, code) => {
+    codes.push(code);
+    return `\u0001${codes.length - 1}\u0001`;
+  });
+  out = esc(out);
+  out = out.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+    return `<button class="inline-link" type="button" data-url="${url.trim()}">${label}</button>`;
+  });
+  out = out.replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+  return out;
+}
+
+function aboutIsList(text, tag) {
+  return tag === "ul" ? /^[-*]\s+/.test(text) : /^\d+[.)]\s+/.test(text);
 }
 
 function aboutFigure(body) {
@@ -303,30 +319,41 @@ function renderProducts() {
 function renderAboutMd(md) {
   const lines = md.replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/);
   const out = [];
-  let done = [];      // 已收尾的段落
-  let buf = [];       // 正在累积的段落
+  let group = [];   // 已完成的块：[标签, 内部 HTML]
+  let para = [];
+  let list = null;  // { tag: "ul" | "ol", items: [] }
   let leadDone = false;
 
   const endPara = () => {
-    if (buf.length) {
-      done.push(buf.join(""));
-      buf = [];
+    if (para.length) {
+      group.push(["p", aboutInline(para.join(""))]);
+      para = [];
     }
+  };
+  const endList = () => {
+    if (!list) return;
+    group.push([list.tag, list.items.map((t) => `<li>${aboutInline(t)}</li>`).join("")]);
+    list = null;
   };
   const endGroup = () => {
     endPara();
-    if (!done.length) return;
+    endList();
+    if (!group.length) return;
     if (!leadDone) {
-      out.push(`<p class="about-lead">${aboutInline(done[0])}</p>`);
-      leadDone = true;
-      done = done.slice(1);
-    }
-    if (done.length) {
+      const [tag, html] = group.shift();
       out.push(
-        `<div class="about-prose">${done.map((t) => `<p>${aboutInline(t)}</p>`).join("")}</div>`
+        tag === "p"
+          ? `<p class="about-lead">${html}</p>`
+          : `<div class="about-prose"><${tag}>${html}</${tag}></div>`
+      );
+      leadDone = true;
+    }
+    if (group.length) {
+      out.push(
+        `<div class="about-prose">${group.map(([tag, html]) => `<${tag}>${html}</${tag}>`).join("")}</div>`
       );
     }
-    done = [];
+    group = [];
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -334,13 +361,28 @@ function renderAboutMd(md) {
 
     if (!line) {
       endPara();
+      // 列表项之间的空行不算结束：看下一个非空行是否还是同类列表
+      if (list) {
+        let j = i + 1;
+        while (j < lines.length && !lines[j].trim()) j++;
+        const next = j < lines.length ? lines[j].trim() : "";
+        if (!aboutIsList(next, list.tag)) endList();
+      }
       continue;
     }
+
+    if (line.startsWith("## ") || line.startsWith("### ")) {
+      endGroup();
+      out.push(`<h2 class="about-h2">${aboutInline(line.replace(/^#{2,3}\s+/, ""))}</h2>`);
+      continue;
+    }
+
     if (line.startsWith("# ")) {
       endGroup();
       out.push(`<h1 class="page-title">${aboutInline(line.slice(2).trim())}</h1>`);
       continue;
     }
+
     if (line === ":::figure" || line === ":::key") {
       endGroup();
       const kind = line.slice(3);
@@ -351,15 +393,40 @@ function renderAboutMd(md) {
         j++;
       }
       i = j;
-      if (kind === "figure") {
-        out.push(aboutFigure(body));
-      } else {
-        out.push(`<p class="about-key">${aboutInline(body.join("").trim())}</p>`);
-      }
+      out.push(
+        kind === "figure"
+          ? aboutFigure(body)
+          : `<p class="about-key">${aboutInline(body.join("").trim())}</p>`
+      );
       continue;
     }
-    buf.push(line);
+
+    const bullet = line.match(/^[-*]\s+(.*)$/);
+    if (bullet) {
+      endPara();
+      if (!list || list.tag !== "ul") {
+        endList();
+        list = { tag: "ul", items: [] };
+      }
+      list.items.push(bullet[1]);
+      continue;
+    }
+
+    const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    if (numbered) {
+      endPara();
+      if (!list || list.tag !== "ol") {
+        endList();
+        list = { tag: "ol", items: [] };
+      }
+      list.items.push(numbered[1]);
+      continue;
+    }
+
+    if (list) endList();
+    para.push(line);
   }
+
   endGroup();
   return out.filter(Boolean).join("\n");
 }
