@@ -168,6 +168,23 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
   line-height: 1.25;
   letter-spacing: 0.4px;
 }
+/* 手绘强调线：两笔叠在一起，一笔实、一笔虚，模拟马克笔重描。
+   必须画成背景图而不是子元素——子元素一旦定位（哪怕只是 relative），
+   就会脱离父级 background-clip:text 的绘制层，字会被裁成透明。 */
+.mark {
+  padding-bottom: 0.09em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.6C17 2.4 38 1.9 56 4.4S85 7.8 98.6 3.2' fill='none' stroke='%230e6b58' stroke-width='3.6' stroke-linecap='round' opacity='0.9'/%3E%3Cpath d='M2.5 8.9C20 6.6 46 5.9 64 7.4S88 9.2 97.5 6.4' fill='none' stroke='%230e6b58' stroke-width='2.8' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 100%;
+  background-size: 100% 0.24em;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mark {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.6C17 2.4 38 1.9 56 4.4S85 7.8 98.6 3.2' fill='none' stroke='%233ec3a3' stroke-width='3.6' stroke-linecap='round' opacity='0.9'/%3E%3Cpath d='M2.5 8.9C20 6.6 46 5.9 64 7.4S88 9.2 97.5 6.4' fill='none' stroke='%233ec3a3' stroke-width='2.8' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E");
+  }
+}
+
 .hero-logo {
   position: relative;
   z-index: 1;

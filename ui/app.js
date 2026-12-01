@@ -681,6 +681,39 @@ document.querySelectorAll("[data-site]").forEach((node) => {
 });
 
 renderProducts();
+rollSloganNumber();
+
+/* 标语里的数字滚动：三个数字随机跳几百毫秒再落回 570，
+   模仿老虎机。开关在 config.js 的 sloganSlot。 */
+function rollSloganNumber() {
+  const node = document.getElementById("sloganNum");
+  if (!node) return;
+  const target = node.textContent.trim();
+  const mode = APP_CONFIG.sloganSlot || "off";
+  if (mode === "off" || !/^\d+$/.test(target)) return;
+  // 系统开了「减弱动态效果」就不滚
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (mode === "once") {
+    try {
+      if (localStorage.getItem("slogan-rolled") === "1") return;
+      localStorage.setItem("slogan-rolled", "1");
+    } catch {} // 无痕模式拿不到 localStorage 时，当次照常滚
+  }
+
+  const started = Date.now();
+  const DURATION = 1100;
+  const min = Math.pow(10, target.length - 1);
+  const tick = () => {
+    const t = (Date.now() - started) / DURATION;
+    if (t >= 1) {
+      node.textContent = target;
+      return;
+    }
+    node.textContent = String(Math.floor(min + Math.random() * min * 9));
+    setTimeout(tick, 45 + t * t * 260); // 越接近结束，跳得越慢
+  };
+  tick();
+}
 
 call("app_info")
   .then((info) => {
