@@ -274,6 +274,12 @@ fn bootstrap(app: tauri::AppHandle, state: tauri::State<'_, Mutex<AppState>>) ->
     }
 }
 
+/// 版本号（来自 tauri.conf.json，与安装包一致），首页底部展示用
+#[tauri::command]
+fn app_info(app: tauri::AppHandle) -> serde_json::Value {
+    serde_json::json!({ "version": app.package_info().version.to_string() })
+}
+
 /// 打开 WebView 开发者工具（⌥⌘I）。留在这里是为了让用户能自己核对
 /// 「这个程序确实没有发任何网络请求」——比口头承诺更有说服力。
 #[tauri::command]
@@ -653,6 +659,7 @@ fn main() {
             open_url,
             refresh_meta,
             open_devtools,
+            app_info,
             get_history,
             clear_history,
             reset_all,

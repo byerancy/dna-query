@@ -32,6 +32,7 @@
         <div class="file-list" id="fileList"></div>
         <button id="startBtn" class="primary-btn start-btn" hidden>开始查询</button>
         <p class="foot-note">文件名会随导出批次变化，认准 ASA / IMP 即可。放错位置也没关系，会自动归位。</p>
+        <p class="foot-meta"><span id="appVersion">v—</span><span class="dot-sep">·</span><button class="inline-link" type="button" data-site="1" id="siteLink">官网与更新说明</button></p>
       </div>
 
       <div class="empty-side">
@@ -107,7 +108,7 @@
           <button class="about-link is-external" type="button"
                   title="查看官网与更新说明（在新窗口打开）"
                   aria-label="打开官网，查看更新说明"
-                  data-url="https://dna-query.vercel.app">
+                  data-site="1">
             <img class="brand-logo" src="assets/logo-mark.png" alt="DNA 位点查询官网" draggable="false" />
           </button>
           <button class="about-link" type="button" aria-label="微信公众号，悬停查看二维码" title="微信公众号">
@@ -217,6 +218,7 @@
 <div id="scrim" class="scrim"></div>
 
 <div id="toast" class="toast"></div>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

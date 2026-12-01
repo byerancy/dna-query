@@ -53,6 +53,21 @@ const el = {
   histExit: $("histExit"),
 };
 
+/* 对外链接与版本号：链接来自 config.js，版本号来自安装包本身 */
+const APP_CONFIG = window.APP_CONFIG || {};
+
+document.querySelectorAll("[data-site]").forEach((node) => {
+  if (APP_CONFIG.siteUrl) node.dataset.url = APP_CONFIG.siteUrl;
+  if (APP_CONFIG.siteLabel && node.id === "siteLink") node.textContent = APP_CONFIG.siteLabel;
+});
+
+call("app_info")
+  .then((info) => {
+    const node = document.getElementById("appVersion");
+    if (node && info && info.version) node.textContent = `v${info.version}`;
+  })
+  .catch(() => {});
+
 // ⌥⌘I 打开 WebView 开发者工具，方便核对 DOM / 样式，也方便验证没有网络请求
 document.addEventListener("keydown", (e) => {
   if (e.altKey && e.metaKey && e.key.toLowerCase() === "i") {
@@ -276,6 +291,30 @@ function aboutFigure(body) {
   return `<figure class="about-figure"><div class="fig-row">${row}</div>${note}</figure>`;
 }
 
+function aboutProducts(body) {
+  const rows = body
+    .map((raw) => raw.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [name, desc, url] = line.split("|").map((t) => (t || "").trim());
+      if (!name) return "";
+      return (
+        `<button class="product" type="button" data-url="${esc(url || "")}"` +
+        ` title="${esc(name)}${url ? "（在新窗口打开）" : ""}">` +
+        `<span class="product-name">${aboutInline(name)}</span>` +
+        `<span class="product-desc">${aboutInline(desc || "")}</span>` +
+        `<span class="product-arrow">→</span></button>`
+      );
+    })
+    .filter(Boolean);
+  if (!rows.length) return "";
+  return (
+    `<div class="about-products"><div class="products-head">其他作品</div>` +
+    rows.join("") +
+    `</div>`
+  );
+}
+
 function renderAboutMd(md) {
   const lines = md.replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/);
   const out = [];
@@ -317,7 +356,7 @@ function renderAboutMd(md) {
       out.push(`<h1 class="page-title">${aboutInline(line.slice(2).trim())}</h1>`);
       continue;
     }
-    if (line === ":::figure" || line === ":::key") {
+    if (line === ":::figure" || line === ":::key" || line === ":::products") {
       endGroup();
       const kind = line.slice(3);
       const body = [];
@@ -329,6 +368,8 @@ function renderAboutMd(md) {
       i = j;
       if (kind === "figure") {
         out.push(aboutFigure(body));
+      } else if (kind === "products") {
+        out.push(aboutProducts(body));
       } else {
         out.push(`<p class="about-key">${aboutInline(body.join("").trim())}</p>`);
       }
