@@ -231,6 +231,15 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
 
 .empty-main, .empty-side { min-width: 0; }
 
+/* 右栏本身比左栏矮，用 stretch 拉到整行高，分隔线才有左栏那么长；
+   guide 卡片仍在栏内垂直居中 */
+.empty-side {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 /* 两栏之间的分隔线：上下两端渐隐，不贯穿整个高度 */
 .empty-inner { position: relative; }
 .empty-side { position: relative; }
@@ -238,14 +247,14 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
   content: "";
   position: absolute;
   left: -31px;
-  top: -4%;
-  bottom: -4%;
+  top: 0;
+  bottom: 0;
   width: 1px;
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    var(--line) 22%,
-    var(--line) 78%,
+    var(--line) 14%,
+    var(--line) 86%,
     transparent 100%
   );
   pointer-events: none;
