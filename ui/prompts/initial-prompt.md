@@ -129,4 +129,4 @@ Please note, with the improvement of our ability to call genotypes, and the upgr
 
 【结尾】
 
-每轮用一小段话收尾：这份清单里哪几条是硬的、哪几条只是背景注脚，以及哪几条你自己也拿不准。
+每轮用一小段话收尾：这份清单里哪几条是证据充分的、哪几条只是背景注脚，以及哪几条你自己也拿不准。
