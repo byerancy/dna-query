@@ -12,7 +12,7 @@ window.APP_CONFIG = {
   products: [
     {
       name: "豆抓鱼搜书",
-      desc: "在豆瓣、亚马逊的图书页一键跳到多抓鱼、Z-Library 等搜书站点",
+      desc: "在豆瓣、亚马逊、Goodreads的图书页一键跳到多抓鱼等搜书站点",
       url: "https://douzhuayu.vercel.app",
     },
   ],
