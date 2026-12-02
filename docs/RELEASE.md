@@ -38,6 +38,9 @@
 ## 2. 版本与产物
 
 - [ ] `src-tauri/tauri.conf.json` 的 `version` 与 git tag 一致
+- [ ] ⚠️ `ui/config.js` 的 `siteUrl` 指向**已经发布**的官网。现在填的是占位地址，
+      站点还没上线；发布前要么先部署站点，要么临时把首页 footer 的「官网与更新说明」入口摘掉——
+      点了打不开比没有入口更糟
 - [ ] 界面有改动的话，重新截图：`docs/*.png`、`site/public/screenshots/*.png`
 - [ ] `./rebuild.sh` 从头构建一次，确认新包能正常启动、能查到结果
 - [ ] `./check.sh` 全绿

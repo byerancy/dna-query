@@ -163,7 +163,7 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
   position: relative;
   z-index: 1;
   margin: 0;
-  font-size: 1em;
+  font-size: 1.5em;
   font-weight: 680;
   line-height: 1.25;
   letter-spacing: 0.4px;
@@ -173,6 +173,8 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
   z-index: 1;
   display: block;
   flex: 0 0 auto;
+  /* 高度按 em 算，font-size 一改它跟着放大，和标题保持同一比例 */
+  font-size: 1.5em;
   height: 1.25em;
   width: auto;
 }
