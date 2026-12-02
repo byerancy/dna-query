@@ -54,14 +54,6 @@ const el = {
   histExit: $("histExit"),
 };
 
-// ⌥⌘I 打开 WebView 开发者工具，方便核对 DOM / 样式，也方便验证没有网络请求
-document.addEventListener("keydown", (e) => {
-  if (e.altKey && e.metaKey && e.key.toLowerCase() === "i") {
-    e.preventDefault();
-    call("open_devtools").catch(() => {});
-  }
-});
-
 // 启动页的官方说明链接（只允许打开白名单域名）
 document.addEventListener("click", (e) => {
   const link = e.target.closest("[data-url]");

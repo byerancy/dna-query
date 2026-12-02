@@ -280,13 +280,6 @@ fn app_info(app: tauri::AppHandle) -> serde_json::Value {
     serde_json::json!({ "version": app.package_info().version.to_string() })
 }
 
-/// 打开 WebView 开发者工具（⌥⌘I）。留在这里是为了让用户能自己核对
-/// 「这个程序确实没有发任何网络请求」——比口头承诺更有说服力。
-#[tauri::command]
-fn open_devtools(window: tauri::WebviewWindow) {
-    window.open_devtools();
-}
-
 /// 文件指纹变了以后重新解析，刷新位点数量与表头信息
 #[tauri::command]
 fn refresh_meta(
@@ -674,7 +667,6 @@ fn main() {
             copy_text,
             open_url,
             refresh_meta,
-            open_devtools,
             app_info,
             get_history,
             clear_history,
