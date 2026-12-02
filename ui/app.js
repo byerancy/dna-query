@@ -47,7 +47,6 @@ const el = {
   aboutProducts: $("aboutProducts"),
   copyPrompt: $("copyPrompt"),
   copyHint: $("copyHint"),
-  promptNext: $("promptNext"),
   startBtn: $("startBtn"),
   histBanner: $("histBanner"),
   histText: $("histText"),

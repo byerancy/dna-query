@@ -17,8 +17,8 @@
     </div>
     <nav class="tabs" id="tabs">
       <button class="tab" data-view="home">首页</button>
-      <button class="tab" id="queryTab" data-view="main" hidden>查询</button>
       <button class="tab" data-view="prompt">提示词</button>
+      <button class="tab" id="queryTab" data-view="main" hidden>查询</button>
       <button class="tab" data-view="about">关于</button>
     </nav>
   </header>
@@ -77,7 +77,7 @@
 
       <div class="steps">
         <span class="step"><b>1</b> 复制下面的提示词</span>
-        <span class="step"><b>2</b> 替换「我想从哪个问题开始」那一段，填上你的问题</span>
+        <span class="step"><b>2</b> 替换「我想从哪个问题开始」那一段</span>
         <span class="step"><b>3</b> 把它的回复整段粘回来查询</span>
         <span class="step"><b>4</b> 追问留在同一会话里</span>
       </div>
@@ -93,7 +93,6 @@
           <span class="prompt-label">initial-prompt</span>
           <span id="promptTodoHint" class="todo-hint" hidden>↓ 下方有 1 处待你填写</span>
           <span class="spacer"></span>
-          <button class="ghost-btn" data-goto="main" id="promptNext">去粘贴查询 →</button>
           <button id="copyPrompt" class="primary-btn" disabled>复制提示词</button>
         </div>
         <pre id="promptText" class="prompt-body">正在读取 prompts/initial-prompt.md…</pre>
