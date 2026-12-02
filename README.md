@@ -4,7 +4,7 @@
 >
 > 纯本地运行，不联网、不上传。
 
-![界面](docs/screenshot-result.png)
+![界面](docs/screenshot-overview.png)
 
 ## 为什么做这个
 

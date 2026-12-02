@@ -6,7 +6,7 @@ hero:
   text: "把570w条基因数据用起来"
   image:
     src: /images/hero.png
-    alt: 查询结果页，按四类列出位点基因型
+    alt: 导入两份数据文件、查看位点查询结果的两个应用窗口
   actions:
     - theme: brand
       text: 下载 macOS 版
