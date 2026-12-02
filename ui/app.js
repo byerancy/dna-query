@@ -488,6 +488,7 @@ function renderReport(report) {
     el.copyPreview.classList.add("empty");
     el.copyMeta.textContent = "";
     el.copyToggle.hidden = true;
+    document.querySelector(".copy-panel").classList.remove("expanded");
     updateInputHint();
     return;
   }
@@ -520,6 +521,11 @@ function renderReport(report) {
   el.rows.innerHTML = parts.join("") || `<div class="placeholder-rows">没有结果</div>`;
 
   renderPreview();
+  // 结果出来时默认展开：折叠状态下只露出「数据说明」一行，
+  // 看着像没有内容，反而要用户多点一次才敢复制
+  if (currentCopyText().length >= 90) {
+    document.querySelector(".copy-panel").classList.add("expanded");
+  }
   updateInputHint();
 }
 
