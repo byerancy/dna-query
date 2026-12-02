@@ -10,15 +10,16 @@ rm -rf src-tauri/target/release/build/dna-query-*
 
 npx tauri build
 
-APP="src-tauri/target/release/bundle/macos/DNA位点查询.app"
+APP="src-tauri/target/release/bundle/macos/各色DNA位点查询小工具.app"
 
 # 装到系统应用目录：日常从启动台 / 聚焦打开的就是最新版。
 # 只保留这一份，避免 target 里那份变旧以后被误开。
 DEST="/Applications"
 [ -w "$DEST" ] || DEST="$HOME/Applications"
 mkdir -p "$DEST"
-rm -rf "$DEST/DNA位点查询.app"
-ditto "$APP" "$DEST/DNA位点查询.app"
+rm -rf "$DEST/DNA位点查询.app"          # 旧名字的残留，一并清掉
+rm -rf "$DEST/各色DNA位点查询小工具.app"
+ditto "$APP" "$DEST/各色DNA位点查询小工具.app"
 
-open "$DEST/DNA位点查询.app"
-echo "已安装到 $DEST/DNA位点查询.app"
+open "$DEST/各色DNA位点查询小工具.app"
+echo "已安装到 $DEST/各色DNA位点查询小工具.app"

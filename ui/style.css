@@ -247,14 +247,16 @@ code { font-family: var(--mono); font-size: 0.92em; background: var(--panel-2); 
   content: "";
   position: absolute;
   left: -31px;
-  top: 0;
-  bottom: 0;
+  /* 绝对定位不参与布局，上下各探出 18px 只会让线更长，
+     不会撑高两栏；.empty 有 24px 内边距，也不会触发滚动条 */
+  top: -18px;
+  bottom: -18px;
   width: 1px;
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    var(--line) 14%,
-    var(--line) 86%,
+    var(--line) 15%,
+    var(--line) 85%,
     transparent 100%
   );
   pointer-events: none;
