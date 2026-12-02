@@ -42,6 +42,7 @@ const el = {
   prompt: $("prompt"),
   about: $("about"),
   promptText: $("promptText"),
+  promptTodoHint: $("promptTodoHint"),
   aboutBody: $("aboutBody"),
   aboutProducts: $("aboutProducts"),
   copyPrompt: $("copyPrompt"),
@@ -286,6 +287,28 @@ function renderProducts() {
   }
 })();
 
+/* 把待用户改写的段落包一层高亮。
+   注意：只插 <span>、不加任何字符，textContent 拼出来和原文一致，
+   复制出去的仍是干净文本。 */
+const PROMPT_TODO_HEAD = "【我想从哪个问题开始】";
+function renderPromptBody(text) {
+  const start = text.indexOf(PROMPT_TODO_HEAD);
+  if (start < 0) {
+    el.promptText.textContent = text;
+    el.promptTodoHint.hidden = true;
+    return;
+  }
+  const rest = text.slice(start + PROMPT_TODO_HEAD.length);
+  const next = rest.search(/\n【/);          // 下一个段落标题
+  const end = next < 0 ? text.length : start + PROMPT_TODO_HEAD.length + next;
+  const esc = (v) => v.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  el.promptText.innerHTML =
+    esc(text.slice(0, start)) +
+    `<span class="prompt-todo">${esc(text.slice(start, end))}</span>` +
+    esc(text.slice(end));
+  el.promptTodoHint.hidden = false;
+}
+
 /* 提示词正文来自 ui/prompts/initial-prompt.md，改文案不用碰代码 */
 (async function loadPrompt() {
   try {
@@ -293,7 +316,7 @@ function renderProducts() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     if (!text.trim()) throw new Error("文档是空的");
-    el.promptText.textContent = text.trimEnd();
+    renderPromptBody(text.trimEnd());
     el.copyPrompt.disabled = false;
   } catch (err) {
     el.promptText.textContent =
@@ -302,11 +325,19 @@ function renderProducts() {
   }
 })();
 
+function promptHasTodo() {
+  return el.promptText.textContent.includes(PROMPT_TODO_HEAD);
+}
+
 /* 复制提示词：走本地命令，避免 WKWebView 的剪贴板权限差异 */
 el.copyPrompt.addEventListener("click", async () => {
   try {
     await call("copy_text", { text: el.promptText.textContent });
-    toast("提示词已复制，去发给大模型吧");
+    toast(
+      promptHasTodo()
+        ? "已复制。记得把【我想从哪个问题开始】那段换成你的问题"
+        : "提示词已复制，去发给大模型吧"
+    );
   } catch (err) {
     toast(String(err));
   }

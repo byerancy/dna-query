@@ -77,13 +77,14 @@
 
       <div class="steps">
         <span class="step"><b>1</b> 复制下面的提示词</span>
-        <span class="step"><b>2</b> 替换「我关心的主题」，发给大模型</span>
+        <span class="step"><b>2</b> 替换「我想从哪个问题开始」那一段，填上你的问题</span>
         <span class="step"><b>3</b> 把它的回复整段粘回来查询</span>
       </div>
 
       <div class="prompt-box">
         <div class="prompt-head">
           <span class="prompt-label">initial-prompt</span>
+          <span id="promptTodoHint" class="todo-hint" hidden>↓ 下方有 1 处待你填写</span>
           <span class="spacer"></span>
           <button class="ghost-btn" data-goto="main" id="promptNext">去粘贴查询 →</button>
           <button id="copyPrompt" class="primary-btn" disabled>复制提示词</button>
