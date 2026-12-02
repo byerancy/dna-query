@@ -96,6 +96,9 @@ xcrun stapler validate "$APP"
 
 ## 5. 发布
 
+- [ ] ⚠️ **GitHub 仓库已改为 Public**。私有仓库的 Release 资产别人下载不了，
+      而你是所有者，看自己的仓库一切正常，最容易忘的就是这一步
+- [ ] ⚠️ 公开前扫一遍历史里有没有误提交的密钥（证书、App 专用密码、token）
 - [ ] ⚠️ 打 tag，传 GitHub Releases，附变更说明
 - [ ] 官网「下载」按钮指向 `/releases/latest`
 - [ ] 装一份到干净环境（另一台机器或新用户账户）确认首启无警告
