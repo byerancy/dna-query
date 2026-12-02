@@ -13,3 +13,26 @@ dist/
 
 # Tauri 自动生成的 schema
 src-tauri/gen/schemas/
+
+# ---- 签名与公证材料（等于签名权，绝不能进仓库）----
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+
+# ---- 分发包（体积大，而且 GitHub Releases 才是正确去处）----
+*.dmg
+*.zip
+*.app
+
+# ---- 站点构建产物 ----
+site/.vitepress/dist/
+
+# ---- 编辑器 / 合并残留 ----
+.vscode/
+.idea/
+*.orig
+*.rej

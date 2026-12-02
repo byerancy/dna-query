@@ -11,8 +11,18 @@ fn base_dir() -> Option<PathBuf> {
     std::env::var("DNA_DATA_DIR").ok().map(PathBuf::from)
 }
 
-fn data(name: &str) -> Option<PathBuf> {
-    base_dir().map(|b| b.join(name))
+/// 按文件名里的标记找文件（.asa. / .Imp.），不写死样本编号——
+/// 那位数字是用户在各色那边的样本号，公开仓库里不该出现。
+fn find_one(dir: &PathBuf, needle: &str) -> Option<PathBuf> {
+    std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .find(|p| {
+            p.file_name()
+                .map(|n| n.to_string_lossy().contains(needle))
+                .unwrap_or(false)
+        })
 }
 
 fn sample_text() -> String {
@@ -24,8 +34,12 @@ fn sample_text() -> String {
 #[test]
 #[ignore]
 fn golden_against_real_files() {
-    let (Some(asa), Some(imp)) = (data("2210240016961.gese.asa.txt.gz"), data("2210240016961.gese.Imp.txt.gz")) else {
+    let Some(dir) = base_dir() else {
         eprintln!("跳过：未设置 DNA_DATA_DIR");
+        return;
+    };
+    let (Some(asa), Some(imp)) = (find_one(&dir, ".asa."), find_one(&dir, ".Imp.")) else {
+        eprintln!("跳过：目录里找不到 .asa. / .Imp. 文件");
         return;
     };
     if !asa.exists() || !imp.exists() {
@@ -84,8 +98,11 @@ fn golden_against_real_files() {
     }
 
     // 3. 载荷与 R 的 write_clip 输出逐字一致（前缀换成更完整的说明，并加了来源标注）
-    let body = "rs1801133=AA;rs1801131=TT;rs429358=CC;rs7412=CC;rs4680=GG;rs6265=TC;\
-                rs1799983=GG;rs662=TC;rs4988235=GG;rs1805007=CC";
+    // 每条后面带来源标注（实测 / 推算），与 format_ai_text 的现行输出一致
+    let body = "rs1801133=AA（实测）;rs1801131=TT（实测）;rs429358=CC（实测）;\
+                rs7412=CC（实测）;rs4680=GG（实测）;rs6265=TC（实测）;\
+                rs1799983=GG（实测）;rs662=TC（实测）;rs4988235=GG（实测）;\
+                rs1805007=CC（实测）";
     let text = format_ai_text(&rows);
     assert!(text.starts_with(AI_PREFIX));
     assert!(text.contains(&format!("{AI_PREFIX}{body}")), "载荷格式应与 R 一致");

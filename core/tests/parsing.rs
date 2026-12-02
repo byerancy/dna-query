@@ -55,8 +55,8 @@ fn detect_kind_from_preamble() {
 
 #[test]
 fn detect_kind_falls_back_to_filename() {
-    assert_eq!(detect_kind("", "2210240016961.gese.Imp.txt.gz"), KIND_IMP);
-    assert_eq!(detect_kind("", "2210240016961.gese.asa.txt.gz"), KIND_ASA);
+    assert_eq!(detect_kind("", "2000010100001.gese.Imp.txt.gz"), KIND_IMP);
+    assert_eq!(detect_kind("", "2000010100001.gese.asa.txt.gz"), KIND_ASA);
 }
 
 // ---------------------------------------------------------------- 扫描
@@ -246,7 +246,7 @@ fn scan_path_reads_gzip_and_zip_and_plain() {
         let f = std::fs::File::create(&zp).unwrap();
         let mut zw = zip::ZipWriter::new(f);
         let opts = zip::write::SimpleFileOptions::default();
-        zw.start_file("2210240016961.gese.asa.txt", opts).unwrap();
+        zw.start_file("2000010100001.gese.asa.txt", opts).unwrap();
         zw.write_all(payload).unwrap();
         zw.finish().unwrap();
     }
