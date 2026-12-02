@@ -43,9 +43,12 @@ mkdir -p "$DIST"
 
 # ---------------------------------------------------------------- 1. 构建
 # 两个架构必须分别构建：公证是按二进制算的，签一份不等于另一份也签了
+# 只构建 .app：Tauri 自带的 bundle_dmg.sh 在新版 macOS 上会失败
+# （它用 grep 解析设备名，disk11s 被当成正则，报「括号不匹配」），
+# DMG 由下面的 hdiutil 自己打，可控且没有这个坑。
 for TARGET in aarch64-apple-darwin x86_64-apple-darwin; do
   step "构建 $TARGET（含签名与公证，首次可能要等几分钟）"
-  npx tauri build --target "$TARGET" --bundles dmg
+  npx tauri build --target "$TARGET" --bundles app
 done
 
 # ---------------------------------------------------------------- 2. 校验
@@ -80,9 +83,20 @@ for TARGET in aarch64-apple-darwin x86_64-apple-darwin; do
     aarch64-*) SUFFIX="AppleSilicon" ;;
     x86_64-*)  SUFFIX="Intel" ;;
   esac
-  DMG=$(find "src-tauri/target/$TARGET/release/bundle/dmg" -name "*.dmg" | head -1)
-  [[ -n "$DMG" ]] || die "$TARGET 没生成 dmg"
-  cp "$DMG" "$DIST/${APP_NAME}_${VERSION}_${SUFFIX}.dmg"
+  APP="src-tauri/target/$TARGET/release/bundle/macos/$APP_NAME.app"
+  DMG="$DIST/${APP_NAME}_${VERSION}_${SUFFIX}.dmg"
+  STAGE=$(mktemp -d)
+  cp -R "$APP" "$STAGE/"
+  ln -s /Applications "$STAGE/Applications"      # 拖拽安装用的快捷方式
+  hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null \
+    || die "$TARGET 的 dmg 创建失败"
+  rm -rf "$STAGE"
+
+  # 挂上去验一遍：用户拿到手就是这个状态
+  MP=$(hdiutil attach "$DMG" -nobrowse -readonly | grep -o "/Volumes/.*" | head -1)
+  spctl -a -vvv -t exec "$MP/$APP_NAME.app" 2>&1 | grep -q "Notarized Developer ID" \
+    || { hdiutil detach "$MP" >/dev/null 2>&1; die "$TARGET：dmg 里的 app 没通过公证校验"; }
+  hdiutil detach "$MP" >/dev/null 2>&1
 done
 
 (cd "$DIST" && shasum -a 256 *.dmg > SHA256SUMS.txt)
