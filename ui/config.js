@@ -3,7 +3,7 @@
 
 window.APP_CONFIG = {
   // 官网：更新说明、下载页都在这。首页底部和关于页的图标都指向它。
-  siteUrl: "https://dna-query.vercel.app",
+  siteUrl: "https://gese-dna-query-tool.vercel.app/",
 
   // 首页底部那行小字里，链接显示的名字
   siteLabel: "官网与更新说明",
