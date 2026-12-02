@@ -4,8 +4,8 @@
     --vp-c-brand-3: #76b2f3;
     --vp-c-brand-soft: rgba(47, 125, 225, .14);
     --vp-home-hero-name-color: transparent;
-    --vp-home-hero-name-background: -webkit-linear-gradient(135deg, #56ccf2 0%, #4a93ec 50%, #2f7de1 100%);
-    --vp-home-hero-image-background-image: linear-gradient(-45deg, #8fd3f4 0%, #56a8e8 50%, #2f7de1 100%);
+    --vp-home-hero-name-background: linear-gradient(135deg, #56ccf2 0%, #67c6be 50%, #27ae60 100%);
+    --vp-home-hero-image-background-image: linear-gradient(-45deg, #56ccf2 0%, #67c6be 50%, #27ae60 100%);
     --vp-home-hero-image-filter: blur(100px);
   }
 
@@ -23,4 +23,44 @@
   .VPHomeHero .image-bg {
     background-image: var(--vp-home-hero-image-background-image);
     filter: var(--vp-home-hero-image-filter);
+  }
+
+  /* Hero 标语默认与产品名同为 56px，比产品名还大；降一档当副标题 */
+  .VPHero .text {
+    font-size: 24px;
+    line-height: 1.4;
+    padding-top: 6px;
+  }
+
+  @media (min-width: 640px) {
+    .VPHero .text { font-size: 28px; }
+  }
+
+  @media (min-width: 960px) {
+    .VPHero .name { font-size: 48px; }
+    .VPHero .text { font-size: 30px; }
+
+    /* 截图比 hero 文字区高，默认又上移 32px，顶部会顶进导航栏；
+       下移 60px 并补足底部留白，避免压住下面的特性卡 */
+    .VPHero.has-image .image-container { transform: translate(-32px, 28px); }
+    .VPHero.has-image { padding-bottom: 124px; }
+  }
+
+  /* 960–1151px 的窄桌面窗口：右栏不够宽，放大的截图会横向压住产品名，
+     让图片宽度跟随右栏（≥1152px 仍保持放大效果） */
+  @media (min-width: 960px) and (max-width: 1151px) {
+    .VPHero img.image-src { max-width: 100%; }
+  }
+
+  /* 社交外链四个图标统一由 SocialLinks.vue 渲染（不再用 themeConfig.socialLinks）。
+     中等宽度下默认主题会把外观切换和社交链接塞进「…」下拉，
+     这里让外观切换在 ≥768px 常驻、隐藏下拉，保证各宽度导航栏结构一致 */
+  @media (min-width: 768px) {
+    .VPNavBar .content-body > .VPNavBarAppearance {
+      display: flex;
+      align-items: center;
+    }
+    .VPNavBar .content-body > .VPNavBarExtra {
+      display: none;
+    }
   }
