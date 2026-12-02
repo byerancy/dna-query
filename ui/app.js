@@ -342,6 +342,27 @@ el.copyPrompt.addEventListener("click", async () => {
   }
 });
 
+/* 查询页的 ⓘ：点开给一句「不知道问什么」的指引，也可以直接跳过去 */
+const askHintBtn = document.getElementById("askHintBtn");
+const askHintPop = document.getElementById("askHintPop");
+askHintBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const open = !askHintPop.hidden;
+  askHintPop.hidden = open;
+  askHintBtn.setAttribute("aria-expanded", String(!open));
+});
+document.addEventListener("click", (e) => {
+  if (!askHintPop || askHintPop.hidden) return;
+  if (e.target.closest("#askHintPop")) {
+    askHintPop.hidden = true;          // 点了里面的跳转，收起浮层
+    return;
+  }
+  if (!e.target.closest("#askHintBtn")) {
+    askHintPop.hidden = true;
+    askHintBtn.setAttribute("aria-expanded", "false");
+  }
+});
+
 /* 提示词页：从顶部跳到页尾的追问短句 */
 document.getElementById("toFollowups")?.addEventListener("click", () => {
   document.querySelector(".followups")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -567,12 +588,12 @@ function renderReport(report) {
   }
   el.rows.innerHTML = parts.join("") || `<div class="placeholder-rows">没有结果</div>`;
 
-  renderPreview();
-  // 结果出来时默认展开：折叠状态下只露出「数据说明」一行，
-  // 看着像没有内容，反而要用户多点一次才敢复制
+  // 先展开再渲染：renderPreview 里会根据 class 决定按钮写「展开」还是「收起」，
+  // 顺序反了就会出现「已经展开了、按钮还写着展开」——只在首次查询时暴露
   if (currentCopyText().length >= 90) {
     document.querySelector(".copy-panel").classList.add("expanded");
   }
+  renderPreview();
   updateInputHint();
 }
 

@@ -193,14 +193,21 @@
         <div class="card-head">
           <h2>粘贴 AI 的回复</h2>
           <span class="sub">包含 rs 位点的任意文字都行，说明、表格、代码块混在一起也没关系</span>
+          <button class="info-btn" id="askHintBtn" type="button"
+                  aria-label="不知道该怎么问？" aria-expanded="false">i</button>
+          <div class="info-pop" id="askHintPop" hidden>
+            <p>不知道该问什么？提示词那一页有现成的开场白——复制给大模型，它会先反过来问你几个问题，再给出位点清单。</p>
+            <button class="ghost-btn" type="button" data-goto="prompt">去提示词 →</button>
+          </div>
         </div>
         <textarea id="queryText" spellcheck="false"
           placeholder="例如：麻烦帮我查一下 rs1801133（MTHFR C677T）、rs7412、rs429358 这几个位点，我想知道我的基因型……"></textarea>
         <div class="input-foot">
           <span class="input-hint">粘贴后按 <kbd>⌘↵</kbd> 或点查询，重复位点会自动去重</span>
           <div class="row-actions">
+            <button id="clearBtn" class="ghost-btn danger-btn" title="清空输入框">清空</button>
+            <span class="spacer"></span>
             <button id="historyBtn" class="ghost-btn" title="查询历史">历史</button>
-            <button id="clearBtn" class="ghost-btn">清空</button>
             <button id="queryBtn" class="primary-btn" title="⌘↵">
               <span class="label">查询</span>
               <span class="spinner"></span>
