@@ -79,7 +79,14 @@
         <span class="step"><b>1</b> 复制下面的提示词</span>
         <span class="step"><b>2</b> 替换「我想从哪个问题开始」那一段，填上你的问题</span>
         <span class="step"><b>3</b> 把它的回复整段粘回来查询</span>
+        <span class="step"><b>4</b> 追问留在同一会话里</span>
       </div>
+
+      <p class="prompt-tip">
+        <b>别开新会话。</b>同一个对话里接着问就行——它记得你已经查过哪些位点，不用从头交代一遍。
+        上下文越长，回答越贴合你；每次重开，等于让它忘掉前面所有结论。
+        <button class="tip-link" type="button" id="toFollowups">去底部看 5 条现成的追问短句 ↓</button>
+      </p>
 
       <div class="prompt-box">
         <div class="prompt-head">
@@ -90,6 +97,27 @@
           <button id="copyPrompt" class="primary-btn" disabled>复制提示词</button>
         </div>
         <pre id="promptText" class="prompt-body">正在读取 prompts/initial-prompt.md…</pre>
+      </div>
+
+      <div class="followups">
+        <div class="followup-head">后面接着聊，用这些就够——不用再贴上面那一大段</div>
+        <div class="followup-list">
+          <button class="snippet" type="button" data-snippet="换一批：我关心 ____，再给 5 个值得查的位点。">
+            <span>换一批：我关心 ____，再给 5 个值得查的位点。</span><em>复制</em>
+          </button>
+          <button class="snippet" type="button" data-snippet="rsXXXXXXX 这个位点展开讲讲：机制、效应量、东亚人群的数据，以及结论有没有矛盾。">
+            <span>rsXXXXXXX 这个位点展开讲讲：机制、效应量、东亚人群的数据，以及结论有没有矛盾。</span><em>复制</em>
+          </button>
+          <button class="snippet" type="button" data-snippet="我们刚才岔开了。回到已查过的位点，用一小段话复述目前确认了什么、还有什么没解决。">
+            <span>我们刚才岔开了。回到已查过的位点，复述确认了什么、还没解决什么。</span><em>复制</em>
+          </button>
+          <button class="snippet" type="button" data-snippet="把讨论过的位点整理成一行 rsid，我要直接粘回工具。">
+            <span>把讨论过的位点整理成一行 rsid，我要直接粘回工具。</span><em>复制</em>
+          </button>
+          <button class="snippet" type="button" data-snippet="就 ____ 谈补剂和用药：证据分几档、安全风险如何，最后只给我该问医生的问题。">
+            <span>就 ____ 谈补剂和用药：证据分几档、风险如何，最后只给我该问医生的问题。</span><em>复制</em>
+          </button>
+        </div>
       </div>
 
     </div>

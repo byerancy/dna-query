@@ -343,6 +343,23 @@ el.copyPrompt.addEventListener("click", async () => {
   }
 });
 
+/* 提示词页：从顶部跳到页尾的追问短句 */
+document.getElementById("toFollowups")?.addEventListener("click", () => {
+  document.querySelector(".followups")?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+/* 后续短提示：点一下复制，省得用户回头再翻那一大段 */
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-snippet]");
+  if (!btn) return;
+  try {
+    await call("copy_text", { text: btn.dataset.snippet });
+    toast("已复制，粘到同一个会话里就行");
+  } catch (err) {
+    toast(String(err));
+  }
+});
+
 el.sources.addEventListener("click", async (e) => {
   const pick = e.target.closest("[data-slot]");
   if (pick) {
