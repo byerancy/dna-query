@@ -19,7 +19,7 @@ export default defineConfig({
       { text: '源码', link: repo }
     ],
     footer: {
-      message: '个人作品 · 与各色DNA、暂停实验室均无关联 · 不提供医疗建议',
+      message: '@银河捕手 · 个人作品 · 与各色DNA、暂停实验室均无关联 · 不提供医疗建议',
       copyright: 'MIT · © 2026'
     }
     // 社交外链（含 GitHub）统一由 theme/components/SocialLinks.vue 渲染，
