@@ -21,6 +21,7 @@ const el = {
   summary: $("summary"),
   rows: $("rows"),
   elapsed: $("elapsed"),
+  copyPanel: $("copyPanel"),
   copyBtn: $("copyBtn"),
   copySeg: $("copySeg"),
   copyPreview: $("copyPreview"),
@@ -46,7 +47,6 @@ const el = {
   aboutBody: $("aboutBody"),
   aboutProducts: $("aboutProducts"),
   copyPrompt: $("copyPrompt"),
-  copyHint: $("copyHint"),
   startBtn: $("startBtn"),
   histBanner: $("histBanner"),
   histText: $("histText"),
@@ -69,26 +69,6 @@ function updateInputHint() {
   document.querySelector(".input-card").classList.toggle("needs-input", empty && noResult);
 }
 
-
-setTimeout(() => {
-  const probe = document.getElementById("perf");
-  if (!probe) return;
-  const reads = [];
-  for (const label of ["2000汉字", "2000汉字+emoji"]) {
-    const s = label.includes("emoji")
-      ? "基因位点检测结果与解读✅🟡🔴🥇".repeat(140)
-      : "测".repeat(2000);
-    const t0 = performance.now();
-    el.ta.value = s;
-    void el.ta.offsetHeight;          // 强制同步布局
-    const t1 = performance.now();
-    el.ta.value = "";
-    void el.ta.offsetHeight;
-    reads.push(`${label}:${(t1 - t0).toFixed(0)}ms`);
-  }
-  probe.textContent = "LAYOUT " + reads.join(" | ") + ` | 当前值长度=${el.ta.value.length}`;
-}, 2500);
-// ---- 探针结束 ----
 el.ta.addEventListener("input", updateInputHint);
 
 const state = { asa: null, imp: null, report: null, history: [], copyFmt: "ai", viewing: null, view: "home" };
@@ -110,7 +90,6 @@ function toast(msg) {
 function renderSources() {
   const hasAny = state.asa || state.imp;
   el.queryTab.hidden = !hasAny;
-  renderEmpty();
   // 文件状态变了以后只做「该进工作区 / 该退回首页」的判断，
   // 其余页面（提示词、关于）不打断
   if (hasAny && state.view === "home") setView("main");
@@ -292,7 +271,6 @@ function renderPromptBody(text) {
   const rest = text.slice(start + PROMPT_TODO_HEAD.length);
   const next = rest.search(/\n【/);          // 下一个段落标题
   const end = next < 0 ? text.length : start + PROMPT_TODO_HEAD.length + next;
-  const esc = (v) => v.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   el.promptText.innerHTML =
     esc(text.slice(0, start)) +
     `<span class="prompt-todo">${esc(text.slice(start, end))}</span>` +
@@ -548,7 +526,7 @@ function renderReport(report) {
     el.copyPreview.classList.add("empty");
     el.copyMeta.textContent = "";
     el.copyToggle.hidden = true;
-    document.querySelector(".copy-panel").classList.remove("expanded");
+    el.copyPanel.classList.remove("expanded");
     updateInputHint();
     return;
   }
@@ -583,7 +561,7 @@ function renderReport(report) {
   // 先展开再渲染：renderPreview 里会根据 class 决定按钮写「展开」还是「收起」，
   // 顺序反了就会出现「已经展开了、按钮还写着展开」——只在首次查询时暴露
   if (currentCopyText().length >= 90) {
-    document.querySelector(".copy-panel").classList.add("expanded");
+    el.copyPanel.classList.add("expanded");
   }
   renderPreview();
   updateInputHint();
@@ -611,7 +589,7 @@ function renderPreview() {
   const count = state.report ? state.report.rows.filter((r) => r.effective).length : 0;
   el.copyMeta.textContent = text ? `${count} 条 · ${text.length} 字符` : "";
   el.copyToggle.hidden = text.length < 90;
-  el.copyToggle.textContent = document.querySelector(".copy-panel").classList.contains("expanded")
+  el.copyToggle.textContent = el.copyPanel.classList.contains("expanded")
     ? "收起"
     : "展开";
 }
@@ -625,7 +603,7 @@ el.copySeg.addEventListener("click", (e) => {
 });
 
 el.copyToggle.addEventListener("click", () => {
-  const panel = document.querySelector(".copy-panel");
+  const panel = el.copyPanel;
   panel.classList.toggle("expanded");
   renderPreview();
 });
