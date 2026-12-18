@@ -383,9 +383,8 @@ function applyFiles(res) {
   if (!res) return;
   state.asa = res.asa;
   state.imp = res.imp;
-  state.report = null;
   renderSources();
-  renderReport(null);
+  resetReport();
   setView(state.asa || state.imp ? "main" : "home");
   if (res.notes && res.notes.length) toast(res.notes.join("；"));
   if (state.asa || state.imp) el.ta.focus();
@@ -431,8 +430,7 @@ async function runQuery() {
 el.queryBtn.addEventListener("click", runQuery);
 el.clearBtn.addEventListener("click", () => {
   el.ta.value = "";
-  state.report = null;
-  renderReport(null);
+  resetReport();
   el.ta.focus();
 });
 
@@ -513,6 +511,15 @@ function renderBanner() {
   const v = state.viewing;
   el.histBanner.hidden = !v;
   if (v) el.histText.textContent = `历史记录 · ${HIST_FMT.format(new Date(v.ts))} 的查询结果`;
+}
+
+/* 清掉结果区回到空态。report 与 viewing 必须一起清：
+   只清 report 会把「正在回看某条历史」的标记留下，
+   结果区已空、顶部却还挂着「历史记录 · …」的横幅。 */
+function resetReport() {
+  state.report = null;
+  state.viewing = null;
+  renderReport(null);
 }
 
 function renderReport(report) {
@@ -691,9 +698,7 @@ el.histRequery?.addEventListener("click", () => {
 });
 
 el.histExit?.addEventListener("click", () => {
-  state.viewing = null;
-  state.report = null;
-  renderReport(null);
+  resetReport();
 });
 
 el.clearHistory.addEventListener("click", async () => {
