@@ -78,8 +78,9 @@
       <div class="steps">
         <span class="step"><b>1</b> 复制下面的提示词</span>
         <span class="step"><b>2</b> 替换「我想从哪个问题开始」那一段</span>
-        <span class="step"><b>3</b> 把它的回复整段粘回来查询</span>
-        <span class="step"><b>4</b> 追问留在同一会话里</span>
+        <span class="step"><b>3</b> 把提示词发给大模型</span>
+        <span class="step"><b>4</b> 把它的回复整段粘回来查询<button class="step-link" type="button" data-goto="main">去查询 →</button></span>
+        <span class="step step-wide"><b>5</b> 追问留在同一会话里</span>
       </div>
 
       <p class="prompt-tip">
@@ -91,7 +92,7 @@
       <div class="prompt-box">
         <div class="prompt-head">
           <span class="prompt-label">initial-prompt</span>
-          <span id="promptTodoHint" class="todo-hint" hidden>↓ 下方有 1 处待你填写</span>
+          <span id="promptTodoHint" class="todo-hint" hidden>↓ 下方有1处高亮待你填写替换</span>
           <span class="spacer"></span>
           <button id="copyPrompt" class="primary-btn" disabled>复制提示词</button>
         </div>
