@@ -100,6 +100,16 @@ fn scan_errors_without_header() {
 }
 
 #[test]
+fn scan_rejects_header_columns_beyond_fourth() {
+    // 表头认出了四列，但 genotype 落在第 5 个字段：数据行只取前 4 个字段，
+    // 若默默跳过每一行，用户会看到「0 个位点」却不知道为什么，所以必须报错
+    let text = "#rsid\tchr\tposition\textra\tgenotype\nrs1801133\t1\t11856378\tx\tAA\n";
+    let err = scan(text.as_bytes(), KIND_ASA, None, &mut Vec::new()).unwrap_err();
+    let msg = err.to_string();
+    assert!(msg.contains("genotype"), "错误信息应指出是哪一列：{msg}");
+}
+
+#[test]
 fn scan_tolerates_short_lines_and_crlf() {
     // 缺列的行（rs2 只有 3 列）应被跳过而不是让整份文件失败；\r 不能混进基因型
     let text = "#rsid\tchr\tposition\tgenotype\r\nrs1\t1\t2\tAA\r\nbadline\r\nrs2\t1\t3\r\n";

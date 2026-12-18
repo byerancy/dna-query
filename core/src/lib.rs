@@ -113,7 +113,12 @@ pub fn detect_kind(preamble: &str, filename: &str) -> &'static str {
 
 // ---------------------------------------------------------------- 扫描解析
 
-fn parse_header(line: &[u8]) -> [usize; 4] {
+/// 解析 `#rsid ...` 表头，返回四个逻辑列在行里的下标。
+///
+/// 数据行只取前 4 个字段（`fields: [&[u8]; 4]`），所以列索引 ≥ 4 就取不到值。
+/// 表头认得出四列、却有一列在第 5 个字段之后时必须报错——若沿用默认下标硬扫，
+/// 每一行都会被跳过，结果就是「0 个位点」，用户永远不知道是格式不支持。
+fn parse_header(line: &[u8]) -> Result<[usize; 4], String> {
     let mut cols = [0usize, 1, 2, 3];
     let mut found = [false; 4];
     for (idx, field) in line.split(|&c| c == b'\t').enumerate() {
@@ -131,9 +136,19 @@ fn parse_header(line: &[u8]) -> [usize; 4] {
         }
     }
     if found.iter().all(|f| *f) {
-        cols
+        const NAMES: [&str; 4] = ["rsid", "chr", "position", "genotype"];
+        for (slot, &idx) in cols.iter().enumerate() {
+            if idx >= 4 {
+                return Err(format!(
+                    "表头格式不支持：{} 位于第 {} 列，只支持前 4 列",
+                    NAMES[slot],
+                    idx + 1
+                ));
+            }
+        }
+        Ok(cols)
     } else {
-        [0, 1, 2, 3]
+        Ok([0, 1, 2, 3])
     }
 }
 
@@ -187,7 +202,10 @@ pub fn scan<R: BufRead>(
                     .map(|i| &line[i..])
                     .unwrap_or(&[]);
                 if trimmed.len() >= 4 && trimmed[..4].eq_ignore_ascii_case(b"rsid") {
-                    cols = Some(parse_header(line));
+                    cols = Some(
+                        parse_header(line)
+                            .map_err(|msg| io::Error::new(io::ErrorKind::InvalidData, msg))?,
+                    );
                     header_line = lineno;
                 }
                 continue;
